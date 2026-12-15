@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openskydive overlay v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --font-sans:"Geist",ui-sans-serif,system-ui,sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,monospace;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+
+  /* island: one dark material, Geist greys */
+  --i-bg:rgba(10,10,10,0.84);
+  --i-hair:rgba(255,255,255,0.08);
+  --i-hi:rgba(255,255,255,0.07);
+  --i-fg:#ededed;
+  --i-fg2:#a1a1a1;
+  --i-fg3:#7c7c7c;
+  --i-btn:rgba(255,255,255,0.08);
+  --blue:#3d8bff;
+  --amber:#ffb224;
+  --green:#45d483;
+
+  /* page, light */
+  --bg:#ffffff; --fg:#0a0a0a; --fg2:#666666; --hair:#ebebeb;
+  --canvas:#fafafa; --dot:#e3e3e3;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#ededed;--fg2:#a1a1a1;--hair:#242424;--canvas:#0a0a0a;--dot:#1f1f1f}}
+:root[data-theme=dark]{--bg:#000;--fg:#ededed;--fg2:#a1a1a1;--hair:#242424;--canvas:#0a0a0a;--dot:#1f1f1f}
+:root[data-theme=light]{--bg:#fff;--fg:#0a0a0a;--fg2:#666;--hair:#ebebeb;--canvas:#fafafa;--dot:#e3e3e3}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--fg);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;font-feature-settings:"ss01"}
+body{padding:8px}
+.page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:56px;padding:8px 0 24px}
+
+header.top{display:flex;flex-direction:column;gap:8px}
+header.top h1{font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-0.035em}
+header.top p{font-size:16px;line-height:1.5;color:var(--fg2);max-width:60ch}
+
+.sec{display:flex;flex-direction:column;gap:16px}
+.sec-h{display:flex;flex-direction:column;gap:4px}
+.sec-h h2{font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-0.02em}
+.sec-h p{font-size:14px;line-height:1.5;color:var(--fg2);max-width:65ch}
+
+.canvas{position:relative;border:1px solid var(--hair);border-radius:12px;background-color:var(--canvas);
+  background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:16px 16px;overflow:hidden}
+
+/* ===== island ===== */
+.island{display:inline-flex;flex-direction:column;color:var(--i-fg);background:var(--i-bg);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border-radius:22px;
+  box-shadow:0 0 0 1px var(--i-hair) inset,0 1px 0 0 var(--i-hi) inset,0 0 0 1px rgba(0,0,0,.4),0 2px 4px rgba(0,0,0,.12),0 12px 32px -8px rgba(0,0,0,.35);
+  transition:transform 180ms var(--ease-out),opacity 180ms var(--ease-out);
+  max-width:100%}
+.row{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 14px;font-size:14px;line-height:20px;white-space:nowrap;min-width:0}
+.row .t{font-weight:500;letter-spacing:-0.005em}
+.row .m{color:var(--i-fg2)}
+.row .end{margin-left:auto;padding-left:12px;display:flex;align-items:center;gap:8px;color:var(--i-fg3);font-size:13px}
+.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot.blue{background:var(--blue);box-shadow:0 0 0 3px rgba(61,139,255,.22)}
+.dot.amber{background:var(--amber);box-shadow:0 0 0 3px rgba(255,178,36,.2)}
+.kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:5px;font-family:var(--font-sans);font-size:11px;font-weight:500;color:var(--i-fg2);background:rgba(255,255,255,.06);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset;white-space:nowrap}
+
+/* listening */
+.wave{display:flex;align-items:center;gap:2px;height:16px;flex-shrink:0}
+.wave i{display:block;width:2.5px;border-radius:2px;background:var(--i-fg)}
+.said{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.said s{color:var(--i-fg3);text-decoration-thickness:1.5px;text-decoration-color:rgba(255,255,255,.45)}
+.said .fresh{color:var(--i-fg3)}
+
+/* staged (expanded) */
+.island.wide{width:392px;border-radius:20px;overflow:hidden}
+.st-head{display:flex;align-items:center;gap:8px;padding:14px 16px 0;font-size:12px;font-weight:500;color:var(--amber)}
+.st-head .num{margin-left:auto;color:var(--i-fg3);font-family:var(--font-sans);font-size:12px;font-weight:400}
+.st-body{display:flex;gap:12px;padding:12px 16px 14px;align-items:center}
+.av{width:36px;height:36px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:13px;font-weight:600;color:#0a0a0a;background:#d6c8ff}
+.st-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.st-txt b{font-size:14px;font-weight:500;letter-spacing:-0.005em}
+.st-txt span{font-size:13px;color:var(--i-fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px}
+.btn{appearance:none;border:0;font:inherit;cursor:pointer;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:500;
+  transition:transform 160ms var(--ease-out),background-color 150ms ease}
+.btn:active{transform:scale(0.97)}
+.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn.ghost{background:var(--i-btn);color:var(--i-fg)}
+.btn.solid{background:#ededed;color:#0a0a0a}
+.btn.solid .kbd{color:#555;background:rgba(0,0,0,.06);box-shadow:0 0 0 1px rgba(0,0,0,.1) inset}
+@media (hover:hover) and (pointer:fine){.btn.ghost:hover{background:rgba(255,255,255,.12)}.btn.solid:hover{background:#fff}}
+.drain{height:2px;background:rgba(255,178,36,.18)}
+.drain i{display:block;height:100%;width:58%;background:var(--amber);transform-origin:left}
+.linkbtn{appearance:none;border:0;background:none;font:inherit;color:var(--i-fg);font-size:13px;font-weight:500;cursor:pointer;padding:4px 8px;border-radius:6px;background:var(--i-btn)}
+
+/* ===== hero desktop ===== */
+.stage-box{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;border:1px solid var(--hair)}
+.stage{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0}
+.wall{position:absolute;inset:0;background:
+  radial-gradient(1000px 640px at 20% 0%,#dfe6ef 0%,transparent 70%),
+  radial-gradient(900px 700px at 100% 100%,#e9e1d6 0%,transparent 70%),
+  #e4e6ea}
+.mb{position:absolute;left:0;right:0;top:0;height:28px;display:flex;align-items:center;gap:20px;padding:0 18px;font-size:13px;color:#1d1d1f;background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.mb b{font-weight:600}
+.mb .r{margin-left:auto}
+.win{position:absolute;left:300px;top:96px;width:680px;height:470px;border-radius:12px;background:#fff;overflow:hidden;color:#1d1d1f;
+  box-shadow:0 0 0 0.5px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.06),0 24px 60px -16px rgba(0,0,0,.25)}
+.wt{height:46px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid #eeeeee}
+.wt i{width:12px;height:12px;border-radius:50%}
+.wt span{margin-left:12px;font-size:13px;font-weight:600;color:#3c3c43}
+.f{display:flex;align-items:center;height:44px;padding:0 20px;border-bottom:1px solid #f2f2f2;font-size:14px;gap:12px}
+.f em{font-style:normal;color:#8e8e93;width:56px}
+.pill{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:#eef3ff;color:#1a4fd6;font-size:13px;font-weight:500}
+.mbody{padding:18px 20px;font-size:14px;line-height:1.6}
+.wf{position:absolute;left:0;right:0;bottom:0;height:64px;border-top:1px solid #f2f2f2;display:flex;align-items:center;padding:0 20px}
+.wf small{font-size:13px;color:#8e8e93}
+.send{margin-left:auto;height:34px;padding:0 18px;border-radius:8px;background:#0a66ff;color:#fff;font-size:14px;font-weight:500;display:grid;place-items:center}
+.send.staged{position:relative;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--amber)}
+.tlabel{position:absolute;right:-5px;bottom:calc(100% + 12px);height:22px;padding:0 8px;border-radius:6px;background:var(--amber);color:#2a1b00;font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap}
+
+/* ===== states ===== */
+.states{display:flex;flex-direction:column}
+.st{display:grid;grid-template-columns:180px minmax(0,1fr);align-items:center;gap:24px;padding:28px 32px;border-top:1px solid var(--hair)}
+.st:first-child{border-top:0}
+.st-l{display:flex;flex-direction:column;gap:4px}
+.st-l b{font-size:14px;font-weight:500}
+.st-l span{font-size:13px;line-height:1.45;color:var(--fg2)}
+.st-r{display:flex;justify-content:center;min-width:0}
+
+/* ===== command menu ===== */
+.cm-wrap{display:grid;place-items:center;padding:48px 24px}
+.cm{width:100%;max-width:600px;color:var(--i-fg);background:#0a0a0a;border-radius:14px;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,255,255,.09) inset,0 0 0 1px rgba(0,0,0,.5),0 16px 48px -12px rgba(0,0,0,.45)}
+.cm-in{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.07);font-size:16px}
+.cm-in .q{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-in .car{width:1.5px;height:20px;background:var(--blue);flex-shrink:0;margin-left:-8px}
+.cm-in .kbd{margin-left:auto}
+.cm-g{padding:8px}
+.cm-g h3{font-size:12px;font-weight:500;color:var(--i-fg3);padding:6px 8px 8px}
+.it{display:flex;align-items:center;gap:12px;height:48px;padding:0 10px;border-radius:8px;min-width:0}
+.it.on{background:rgba(255,255,255,.06)}
+.lg{width:28px;height:28px;border-radius:7px;flex-shrink:0;display:grid;place-items:center;font-size:12px;font-weight:600}
+.it .n{display:flex;flex-direction:column;min-width:0;white-space:nowrap}
+.it .n b{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.it .n span{font-size:12px;color:var(--i-fg3);overflow:hidden;text-overflow:ellipsis}
+.it .r{margin-left:auto;padding-left:12px;display:flex;align-items:center;gap:10px;flex-shrink:0;color:var(--i-fg2)}
+.tag{font-size:11px;color:var(--i-fg3)}
+.cm-f{display:flex;gap:16px;align-items:center;height:40px;padding:0 16px;border-top:1px solid rgba(255,255,255,.07);font-size:12px;color:var(--i-fg3)}
+.cm-f span{display:flex;align-items:center;gap:6px}
+
+/* motion: island arrives as a material */
+@starting-style{.island{opacity:0;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){.island{transition:opacity 150ms ease}}
+@media (prefers-reduced-transparency:reduce){.island{background:#0a0a0a;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+@media (max-width:720px){
+  .st{grid-template-columns:1fr;gap:14px;padding:22px 16px}
+  .st-r{justify-content:flex-start}
+  .cm-wrap{padding:20px 10px}
+  .it .r .tag{display:none}
+  header.top h1{font-size:26px}
+}
+@media (max-width:440px){.states .island.wide{width:100%}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="top">
+  <h1>openskydive overlay</h1>
+  <p>One dark surface at the bottom of the screen that changes shape with what the agent is doing, plus a ring on the exact thing it is about to touch.</p>
+</header>
+
+<section class="sec">
+  <div class="stage-box">
+    <div class="stage" data-stage>
+      <div class="wall"></div>
+      <div class="mb"><b>Mail</b><span>File</span><span>Edit</span><span>View</span><span>Message</span><span class="r">Tue 15 Dec 23:41</span></div>
+      <div class="win">
+        <div class="wt"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>New Message</span></div>
+        <div class="f"><em>To</em><span class="pill">Priya Sharma</span></div>
+        <div class="f"><em>Subject</em>Demo works</div>
+        <div class="mbody">Hi Priya,<br><br>The demo works end to end. We ship Friday, notes to follow.<br><br>Anzal</div>
+        <div class="wf"><small>Draft saved</small><span class="send staged">Send<span class="tlabel">Waiting on you</span></span></div>
+      </div>
+
+      <div style="position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:center">
+        <div class="island wide">
+          <div class="st-head"><span class="dot amber"></span>Sending in 3 s<span class="num">say “no” to stop</span></div>
+          <div class="st-body"><span class="av">PS</span><div class="st-txt"><b>Email to Priya Sharma</b><span>Demo works · The demo works end to end. We ship…</span></div></div>
+          <div class="st-act"><button class="btn ghost">Cancel <span class="kbd">esc</span></button><button class="btn solid">Send now <span class="kbd">↵</span></button></div>
+          <div class="drain"><i></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><h2>One surface, five states</h2><p>The island grows only when it needs you. Colour always comes with words.</p></div>
+  <div class="canvas states">
+    <div class="st">
+      <div class="st-l"><b>Listening</b><span>Your words as you say them. A correction strikes the old one.</span></div>
+      <div class="st-r"><div class="island"><div class="row">
+        <span class="wave" aria-hidden="true"><i style="height:6px"></i><i style="height:12px"></i><i style="height:16px"></i><i style="height:9px"></i><i style="height:13px"></i></span>
+        <span class="said">email <s>Sam</s> Priya that the demo works<span class="fresh"> and we</span></span>
+      </div></div></div>
+    </div>
+    <div class="st">
+      <div class="st-l"><b>Acting</b><span>Blue means it has the cursor.</span></div>
+      <div class="st-r"><div class="island"><div class="row">
+        <span class="dot blue"></span><span class="t">Writing the message</span><span class="end"><span class="num">2 of 3</span></span>
+      </div></div></div>
+    </div>
+    <div class="st">
+      <div class="st-l"><b>Waiting on you</b><span>Sends, deletes and payments pause. It goes ahead only if you stay quiet.</span></div>
+      <div class="st-r"><div class="island wide">
+        <div class="st-head"><span class="dot amber"></span>Sending in 3 s<span class="num hide-sm">say “no” to stop</span></div>
+        <div class="st-body"><span class="av">PS</span><div class="st-txt"><b>Email to Priya Sharma</b><span>Demo works · The demo works end to end. We ship…</span></div></div>
+        <div class="st-act"><button class="btn ghost">Cancel <span class="kbd">esc</span></button><button class="btn solid">Send now <span class="kbd">↵</span></button></div>
+        <div class="drain"><i></i></div>
+      </div></div>
+    </div>
+    <div class="st">
+      <div class="st-l"><b>Done</b><span>Every step can be undone for a few seconds.</span></div>
+      <div class="st-r"><div class="island"><div class="row">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--green)"/><path d="M5 8.2l2 2 4-4.4" fill="none" stroke="#0a0a0a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="t">Sent to Priya</span><span class="m num">1.9 s</span><span class="end"><button class="linkbtn">Undo</button></span>
+      </div></div></div>
+    </div>
+    <div class="st">
+      <div class="st-l"><b>You're driving</b><span>Touch the mouse and it stops. It never takes the pointer back on its own.</span></div>
+      <div class="st-r"><div class="island"><div class="row">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="2.5" width="2.5" height="9" rx="1" fill="#ededed"/><rect x="8.5" y="2.5" width="2.5" height="9" rx="1" fill="#ededed"/></svg>
+        <span class="t">Paused</span><span class="end">Resume <span class="kbd">⌥ Space</span></span>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-h"><h2>Type instead of talk</h2><p>Any subscription or API is a brain. Speed is measured on your machine, not quoted.</p></div>
+  <div class="canvas cm-wrap">
+    <div class="cm">
+      <div class="cm-in"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="#7c7c7c" stroke-width="1.5"/><path d="M12 12l4 4" stroke="#7c7c7c" stroke-width="1.5" stroke-linecap="round"/></svg><span class="q">Rename these screenshots by date</span><span class="car"></span><span class="kbd">⌘ ⇧ Space</span></div>
+      <div class="cm-g">
+        <h3>Brain</h3>
+        <div class="it on"><span class="lg" style="background:#d97757;color:#fff">C</span><span class="n"><b>Claude Haiku</b><span>Your Claude subscription</span></span><span class="r"><span class="tag">text, images</span><span class="num">0.83 s</span></span></div>
+        <div class="it"><span class="lg" style="background:#4d6bfe;color:#fff">D</span><span class="n"><b>DeepSeek V4.1 Flash</b><span>Vertex AI</span></span><span class="r"><span class="tag">text, images</span><span class="num">0.73 s</span></span></div>
+        <div class="it"><span class="lg" style="background:#1f1f1f;color:#a1a1a1;box-shadow:0 0 0 1px rgba(255,255,255,.1) inset">+</span><span class="n"><b>Add a brain</b><span>Codex, OpenCode, any OpenAI-compatible API</span></span></div>
+      </div>
+      <div class="cm-f"><span><span class="kbd">↑↓</span> Choose</span><span><span class="kbd">↵</span> Run</span><span><span class="kbd">Tab</span> Switch brain</span></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>
+function fit(){document.querySelectorAll('[data-stage]').forEach(s=>{s.style.transform='scale('+(s.parentElement.clientWidth/1280)+')'})}
+addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>
