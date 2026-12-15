@@ -1,0 +1,9 @@
+{
+  "name": "openskydive",
+  "version": "0.0.1",
+  "description": "Open, plug-anything desktop agent you talk to while it works. Any brain, any host.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": { "demo:browser": "node demos/browser-sim.mjs" },
+  "dependencies": { "playwright": "1.66.0" }
+}

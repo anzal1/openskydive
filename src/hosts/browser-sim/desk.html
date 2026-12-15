@@ -1,0 +1,128 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>desk</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;height:800px;width:1280px;overflow:hidden;font:14px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:#1d1d1f;
+    background:radial-gradient(1200px 700px at 20% 10%,#6b8cff 0%,#3a2f7a 45%,#151229 100%)}
+  .menubar{height:28px;background:rgba(20,20,30,.45);backdrop-filter:blur(20px);color:#fff;display:flex;align-items:center;gap:18px;padding:0 14px;font-size:13px}
+  .menubar b{font-weight:600}
+  .win{position:absolute;background:#fbfbfd;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 .5px rgba(0,0,0,.3);overflow:hidden;
+    transform:scale(.92);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.2,.9,.3,1.2),opacity .18s}
+  .win.open{transform:scale(1);opacity:1;pointer-events:auto}
+  .tb{height:38px;background:#ececf0;display:flex;align-items:center;padding:0 12px;gap:7px;border-bottom:1px solid #dcdce2}
+  .tb i{width:12px;height:12px;border-radius:50%;display:inline-block}
+  .tb span{margin-left:10px;font-weight:600;color:#555;font-size:13px}
+  .pad{padding:16px;display:flex;flex-direction:column;gap:10px}
+  label{font-size:11px;color:#86868b;text-transform:uppercase;letter-spacing:.05em}
+  input,textarea{width:100%;border:1px solid #d2d2d7;border-radius:8px;padding:9px 11px;font:inherit;background:#fff;color:#1d1d1f}
+  textarea{resize:none}
+  button.send{align-self:flex-end;background:#0071e3;color:#fff;border:0;border-radius:8px;padding:9px 20px;font:600 14px inherit;cursor:pointer}
+  .sent{position:absolute;inset:38px 0 0 0;background:#fbfbfd;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;font-size:16px}
+  .sent.show{display:flex}
+  .dock{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:12px;padding:9px 12px;border-radius:20px;
+    background:rgba(255,255,255,.22);backdrop-filter:blur(24px);box-shadow:0 0 0 .5px rgba(255,255,255,.35)}
+  .app{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:28px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  /* overlay */
+  #outline{position:absolute;border:2.5px solid #ffd60a;border-radius:9px;box-shadow:0 0 0 4px rgba(255,214,10,.25),0 0 24px rgba(255,214,10,.5);
+    pointer-events:none;opacity:0;transition:all .12s ease-out;z-index:50}
+  #orb{position:absolute;top:44px;right:18px;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:999px;
+    background:rgba(15,15,25,.72);backdrop-filter:blur(20px);color:#fff;font-weight:600;font-size:13px;z-index:60}
+  #orb .ball{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfe3ff,#2f8cff 55%,#1b3cff);box-shadow:0 0 18px #3d8bff}
+  #orb.listening .ball{animation:pulse 1s infinite}
+  #orb.thinking .ball{background:radial-gradient(circle at 35% 30%,#fff3c4,#ffb020 55%,#ff7a00);box-shadow:0 0 18px #ffa000;animation:pulse .6s infinite}
+  #orb.acting .ball{background:radial-gradient(circle at 35% 30%,#d6ffe0,#30d158 55%,#0a8f3a);box-shadow:0 0 18px #30d158}
+  #orb.paused .ball{background:radial-gradient(circle at 35% 30%,#eee,#8e8e93 55%,#444);box-shadow:none}
+  @keyframes pulse{50%{transform:scale(1.18)}}
+  #caption{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);max-width:900px;padding:10px 18px;border-radius:14px;
+    background:rgba(15,15,25,.78);backdrop-filter:blur(20px);color:#fff;font-size:20px;font-weight:500;z-index:60;min-height:48px;text-align:center}
+  #caption .p{color:rgba(255,255,255,.45)}
+  #caption .who{font-size:11px;color:#8ab4ff;text-transform:uppercase;letter-spacing:.08em;margin-right:8px;font-weight:700}
+  #stage{position:absolute;z-index:70;padding:10px 14px;border-radius:12px;background:#1d1d1f;color:#fff;font-size:13px;display:none;
+    box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  #stage b{color:#ffd60a}
+  #stage .bar{height:3px;background:#ffd60a;margin-top:8px;border-radius:2px;transition:width linear}
+  #hud{position:absolute;left:14px;top:44px;width:330px;padding:10px 12px;border-radius:12px;background:rgba(10,10,18,.72);backdrop-filter:blur(20px);
+    color:#d8d8e0;font:12px/1.5 "SF Mono",Menlo,monospace;z-index:60;max-height:560px;overflow:hidden}
+  #hud h5{margin:0 0 6px;color:#fff;font:600 11px -apple-system,system-ui;letter-spacing:.08em;text-transform:uppercase}
+  #hud .l{white-space:pre-wrap}
+  #hud .g{color:#30d158}#hud .y{color:#ffd60a}#hud .b{color:#64d2ff}#hud .r{color:#ff6961}
+  #title{position:absolute;left:14px;bottom:20px;color:rgba(255,255,255,.85);font-size:12px;z-index:60;max-width:330px}
+  #title b{color:#fff;font-size:14px}
+</style></head>
+<body>
+<div class="menubar"><b></b><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span style="margin-left:auto">openskydive</span></div>
+
+<div class="win" id="notes" style="left:390px;top:80px;width:520px;height:470px">
+  <div class="tb"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>Notes</span></div>
+  <div class="pad">
+    <label>Title</label><input data-ref data-label="Note title" id="n-title">
+    <label>Body</label><textarea data-ref data-label="Note body" id="n-body" rows="12"></textarea>
+  </div>
+</div>
+
+<div class="win" id="mail" style="left:430px;top:110px;width:540px;height:440px">
+  <div class="tb"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>New Message</span></div>
+  <div class="pad">
+    <label>To</label><input data-ref data-label="Mail To field" id="m-to">
+    <label>Subject</label><input data-ref data-label="Mail Subject field" id="m-subj">
+    <label>Message</label><textarea data-ref data-label="Mail message body" id="m-body" rows="6"></textarea>
+    <button class="send" data-ref data-label="Send button" data-risk="send" id="m-send">Send</button>
+  </div>
+  <div class="sent" id="m-sent"><div style="font-size:40px">✓</div><div id="m-sent-txt">Sent</div></div>
+</div>
+
+<div class="dock">
+  <div class="app" data-ref data-label="Notes app in dock" data-opens="notes" style="background:linear-gradient(#fff6b8,#ffd84d)">📝</div>
+  <div class="app" data-ref data-label="Mail app in dock" data-opens="mail" style="background:linear-gradient(#7cc4ff,#1f7bff)">✉️</div>
+  <div class="app" style="background:linear-gradient(#eee,#bbb)">🧭</div>
+  <div class="app" style="background:linear-gradient(#ffd0d0,#ff5a5a)">🎵</div>
+</div>
+
+<div id="outline"></div><div id="cursor" style="position:absolute;z-index:80;display:none;pointer-events:none;font-size:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))">🖱️<span style="font:600 12px -apple-system;background:#ff453a;color:#fff;padding:2px 7px;border-radius:6px;margin-left:4px;vertical-align:middle">you</span></div>
+<div id="orb" class="listening"><div class="ball"></div><span id="orb-t">Listening</span></div>
+<div id="caption"></div>
+<div id="stage"></div>
+<div id="hud"><h5>Controller log · real timings</h5><div class="l" id="hud-l"></div></div>
+<div id="title"><b>openskydive · browser sandbox</b><br>Brain: <span id="brain-name">remote</span>. Everything else runs locally. Speech is scripted for the demo.</div>
+
+<script>
+const $=s=>document.querySelector(s);
+document.querySelectorAll('[data-ref]').forEach((el,i)=>el.dataset.ref='e'+(i+1));
+document.querySelectorAll('[data-opens]').forEach(el=>el.addEventListener('click',()=>{
+  document.querySelectorAll('.win').forEach(w=>w.style.zIndex=1);
+  const w=$('#'+el.dataset.opens); w.classList.add('open'); w.style.zIndex=5;}));
+$('#m-send').addEventListener('click',()=>{ $('#m-sent-txt').textContent='Sent to '+$('#m-to').value; $('#m-sent').classList.add('show'); });
+
+function visible(el){ if(el.closest('.win') && !el.closest('.win').classList.contains('open')) return false; return true; }
+window.__desk={
+  scene(){ return [...document.querySelectorAll('[data-ref]')].filter(visible).map(el=>{
+      const o={ref:el.dataset.ref,role:el.tagName==='INPUT'||el.tagName==='TEXTAREA'?'textfield':'button',label:el.dataset.label};
+      if('value' in el && el.tagName!=='BUTTON') o.value=el.value; if(el.dataset.risk) o.risk=el.dataset.risk; return o;}); },
+  exists(ref){ const el=document.querySelector(`[data-ref="${ref}"]`); return !!el && visible(el); },
+  risk(ref){ return document.querySelector(`[data-ref="${ref}"]`)?.dataset.risk||null; },
+  outline(ref){ const el=document.querySelector(`[data-ref="${ref}"]`), o=$('#outline'); if(!el){o.style.opacity=0;return;}
+    const r=el.getBoundingClientRect(); Object.assign(o.style,{left:r.left-5+'px',top:r.top-5+'px',width:r.width+10+'px',height:r.height+10+'px',opacity:1}); },
+  hideOutline(){ $('#outline').style.opacity=0; },
+  click(ref){ document.querySelector(`[data-ref="${ref}"]`).click(); },
+  setValue(ref,v){ const el=document.querySelector(`[data-ref="${ref}"]`); el.value=v; el.scrollTop=el.scrollHeight; },
+  getValue(ref){ return document.querySelector(`[data-ref="${ref}"]`).value; },
+  brainName(n){ $('#brain-name').textContent=n; },
+  orb(state,text){ $('#orb').className=state; $('#orb-t').textContent=text; },
+  caption(stable,partial){ $('#caption').innerHTML='<span class="who">You</span>'+stable+(partial?' <span class="p">'+partial+'</span>':''); },
+  hud(text,cls){ const d=document.createElement('div'); d.className=cls||''; d.textContent=text; const l=$('#hud-l'); l.appendChild(d);
+    while(l.children.length>30) l.removeChild(l.firstChild); },
+  stage(ref,text,ms){ const el=document.querySelector(`[data-ref="${ref}"]`).getBoundingClientRect(), s=$('#stage');
+    s.innerHTML=text+'<div class="bar" style="width:100%"></div>'; Object.assign(s.style,{display:'block',left:el.left-260+'px',top:el.top-70+'px'});
+    requestAnimationFrame(()=>{const b=s.querySelector('.bar'); b.style.transitionDuration=ms+'ms'; b.style.width='0%';}); },
+  unstage(){ $('#stage').style.display='none'; },
+  reflexes(){ return [...document.querySelectorAll('[data-opens]')].map(el=>({pattern:'^(open )?'+el.dataset.opens+'$',ref:el.dataset.ref})); },
+  opensApp(ref){ return !!document.querySelector(`[data-ref="${ref}"]`)?.dataset.opens; },
+  sendSummary(){ return 'to '+$('#m-to').value; },
+  now(){ return performance.now(); },
+  reset(){ document.querySelectorAll('.win').forEach(w=>w.classList.remove('open')); document.querySelectorAll('input,textarea').forEach(e=>e.value='');
+    $('#m-sent').classList.remove('show'); this.hideOutline(); this.unstage(); $('#hud-l').innerHTML=''; }
+};
+// Takeover: only trusted (real) input counts. Agent actions are synthetic (isTrusted=false).
+for (const t of ['mousemove','mousedown','keydown']) window.addEventListener(t,e=>{ if(e.isTrusted && e.clientX){const c=$('#cursor');c.style.display='block';c.style.left=e.clientX+'px';c.style.top=e.clientY+'px';} if(e.isTrusted && window.onTakeover) window.onTakeover(performance.now()); },true);
+</script>
+</body></html>
