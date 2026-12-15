@@ -5,3 +5,4 @@ out/
 *.noindex/
 src/hosts/linux-sandbox/out/
 __pycache__/
+target/

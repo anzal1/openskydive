@@ -1,0 +1,12 @@
+{"type": "system", "subtype": "init", "session_id": "sess-1", "tools": [], "model": "claude-haiku-5-5"}
+{"type": "system", "subtype": "status", "status": "requesting", "session_id": "sess-1"}
+{"type": "rate_limit_event", "rate_limit_info": {"status": "allowed"}, "session_id": "sess-1"}
+{"type": "stream_event", "event": {"type": "message_start", "message": {"model": "claude-haiku-5-5", "role": "assistant", "content": []}}, "session_id": "sess-1"}
+{"type": "stream_event", "event": {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}}, "session_id": "sess-1"}
+{"type": "stream_event", "event": {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "click"}}, "session_id": "sess-1"}
+{"type": "stream_event", "event": {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": " #e1"}}, "session_id": "sess-1"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "click #e1"}]}, "session_id": "sess-1"}
+{"type": "stream_event", "event": {"type": "content_block_stop", "index": 0}, "session_id": "sess-1"}
+{"type": "stream_event", "event": {"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": null, "stop_details": null, "container": null}, "usage": {"input_tokens": 2, "cache_creation_input_tokens": 1000, "cache_read_input_tokens": 0, "output_tokens": 6, "output_tokens_details": {"thinking_tokens": 0}, "iterations": [{"input_tokens": 2, "output_tokens": 6, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 1000, "cache_creation": {"ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 1000}, "type": "message"}]}, "context_management": {"applied_edits": []}}, "session_id": "sess-1"}
+{"type": "stream_event", "event": {"type": "message_stop"}, "session_id": "sess-1"}
+{"type": "result", "subtype": "success", "is_error": false, "result": "click #e1", "stop_reason": "end_turn", "num_turns": 1, "duration_api_ms": 1476, "session_id": "sess-1"}

@@ -71,3 +71,20 @@ Ways to cut perceived latency with a slow remote brain, in order: start on stabl
 ## Target stack
 
 Rust core, native host per OS (macOS first: accessibility API, ScreenCaptureKit, CGEvent, non-activating overlay panels), Cedar for policy, SQLite for memory. Each pick is replaceable.
+
+## The Rust core
+
+Three crates under `crates/` port the controller from `src/controller.mjs`.
+
+- **osd-protocol**: scene elements (ref, role, name, app, bounds, value, focused, disabled, risk), diffs, the one-line command grammar (`click`, `type`, `key`, `open`, `think`, `done`), the `Host` trait and a line-delimited JSON wire format for hosts in other languages.
+- **osd-core**: generations, streamed grammar execution, pre-fire recheck, speculation limited to safe reversible steps, replan after an app opens, staged risky actions with countdown, reflexes, scene diffs and timing clocks.
+- **osd-brain**: `Brain` and `Session` traits (open once, send turns, stream tokens) with capabilities. Adapters: any OpenAI-compatible endpoint (Vertex through `gcloud`), the official `claude` CLI as one warm process, `codex app-server` over stdio, and a scripted `FakeBrain`. `audio.rs` holds the shape of a future realtime audio brain.
+
+Differences from the JavaScript proof of concept:
+
+- A new transcript revision bumps the generation, not only a new utterance, and plan tasks are aborted so the brain stream and any in-flight host call are dropped at once.
+- Speculation starts after the transcript has been quiet for 250 ms, not at hand-picked word indexes.
+- Policy is a trait with `Allow`, `Stage` and `Hold`; an evaluation error holds. Risk lives on the element, set by the host, not in a host call.
+- Persistent sessions (claude CLI, Codex) get a full scene once, then diffs. Stateless endpoints get the full scene every turn. The fixed system prompt and grammar go in when the session opens, so provider caches see a stable prefix.
+- The staged-send summary is built from the filled fields next to the button, so hosts do not need a `sendSummary` call.
+- Only a whole utterance of `stop`, `cancel`, `no` or `wait` cancels; "Sam, no, Priya" is a correction.
