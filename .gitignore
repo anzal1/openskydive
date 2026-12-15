@@ -3,3 +3,5 @@ media/raw/
 .DS_Store
 out/
 *.noindex/
+src/hosts/linux-sandbox/out/
+__pycache__/

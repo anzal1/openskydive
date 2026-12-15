@@ -12,7 +12,7 @@ Reply ONLY with JSON lines, one action per line, no prose, no code fences:
 {"op":"done"}
 Rules: use only refs that are on screen now. If the app you need is not open, click its dock icon first and then STOP (output done); you will be called again with the new screen.
 Never redo an action already in history unless the user corrected it. If the user corrected something (e.g. "actually X"), fix that field.
-Mode SPECULATIVE: the user is still talking. Only do safe, undoable steps (open apps, fill fields with what is already clear). Never click anything with risk "send".
+Mode SPECULATIVE: the user is still talking. Only do safe, undoable steps: open the app they named, or fill a field whose full value they have already said (a name, an address). Never type text they are still dictating or composing; that waits for FINAL. Never click anything with risk "send". If nothing is safe yet, output done.
 Mode FINAL: the user finished. Complete the request. Clicking a "send" button is allowed only if the user asked to send.
 Keep text natural and short. Lists in note bodies: one item per line.`;
 
@@ -51,9 +51,10 @@ export class Controller {
             if (gen !== this.gen || this.paused) return { aborted: true };
             if (a.op === 'done') break;
             const r = await this.fire(a, mode, gen);
-            if (r === 'opened') reopened = true;
-            if (r) { acted = true; tFirstAct ??= now(); }
-          }
+            if (r) { acted = true; tFirstAct ??= this.tActStart; }
+            if (r === 'opened') { reopened = true; break; }
+            }
+          if (reopened) break; // the screen changed under the rest of this reply: drop it and plan again
         }
       } catch (e) { if (e.name === 'AbortError') return { aborted: true }; throw e; }
       if (!reopened || !acted) break; // an app opened: plan again on the fresh screen
@@ -68,6 +69,7 @@ export class Controller {
     const risk = await this.d('risk', a.ref);
     if (risk === 'send' && mode !== 'FINAL') { await this.log('policy: blocked early send', 'y'); return null; }
     await this.d('orb', 'acting', 'Acting'); await this.d('outline', a.ref); await sleep(140);
+    this.tActStart = now(); // first visible effect starts here, typing time not counted
     if (gen !== this.gen || this.paused) return null;
     if (a.op === 'click') {
       if (risk === 'send') {
@@ -106,8 +108,8 @@ export class Controller {
       const w = words[i];
       if (w === '…') { await sleep(650); continue; }
       stable.push(w); await this.d('caption', stable.join(' '), '');
-      const head = stable.slice(0, 2).join(' ');
-      for (const [re, ref] of reflexes) if (!reflexed && re.test(head)) {
+      const head = stable.slice(0, 4).join(' ');
+      for (const [re, ref] of reflexes) if (!reflexed && [1, 2, 3, 4].some(k => re.test(stable.slice(0, k).join(' ')))) {
         const t = now(); reflexed = true; await this.d('click', ref); this.history.push({ op: 'click', ref });
         await this.log(`REFLEX "${head}" → click ${ref} in ${(now() - t).toFixed(0)} ms, no model`, 'b');
       }
