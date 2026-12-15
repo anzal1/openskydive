@@ -1,0 +1,13 @@
+[package]
+name = "osd-overlay"
+description = "The openskydive overlay: the island and the target ring, drawn natively with Rune"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+osd-protocol = { path = "../osd-protocol" }
+osd-core = { path = "../osd-core" }
+rune = { git = "https://github.com/anomalyco/rune", rev = "14a7beb19ef72da4112de4cafcf8d8bd2597cdc2", features = ["keys-overlay"] }

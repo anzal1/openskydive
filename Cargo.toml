@@ -1,16 +1,24 @@
 [workspace]
 resolver = "3"
-members = ["crates/osd-protocol", "crates/osd-core", "crates/osd-brain"]
+members = ["crates/osd-protocol", "crates/osd-core", "crates/osd-brain", "crates/osd-overlay"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 license = "Apache-2.0"
 repository = "https://github.com/anzal1/openskydive"
-rust-version = "1.85"
+rust-version = "1.99"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "sync", "time", "process"] }
+
+# Rune is pre-release and apps pin a `dev` rev. Its wgpu, wgpu-hal and naga are the published crates plus
+# patches kept in its `vendor/` folder, and a dependency's `[patch]` does not reach the workspace that
+# depends on it, so the same block is repeated here, pointing at the pinned rev.
+[patch.crates-io]
+wgpu = { git = "https://github.com/anomalyco/rune", rev = "14a7beb19ef72da4112de4cafcf8d8bd2597cdc2" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune", rev = "14a7beb19ef72da4112de4cafcf8d8bd2597cdc2" }
+naga = { git = "https://github.com/anomalyco/rune", rev = "14a7beb19ef72da4112de4cafcf8d8bd2597cdc2" }

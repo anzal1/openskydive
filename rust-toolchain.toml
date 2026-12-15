@@ -1,0 +1,4 @@
+# Rune (the overlay's UI framework) needs a recent compiler: its own toolchain file pins the same release.
+[toolchain]
+channel = "1.99.1"
+components = ["clippy", "rustfmt"]

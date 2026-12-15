@@ -317,13 +317,14 @@ impl Conn {
         let mut deadline: Option<tokio::time::Instant> = None;
         loop {
             // Cancel as soon as the consumer drops the stream; interrupt once the turn id is known.
-            if cancelled && !interrupted {
-                if let Some(tid) = &turn_id {
-                    let params = json!({ "threadId": self.thread_id, "turnId": tid });
-                    self.request("turn/interrupt", params).await.map_err(Fatal::Dead)?;
-                    interrupted = true;
-                    deadline = Some(tokio::time::Instant::now() + INTERRUPT_GRACE);
-                }
+            if cancelled
+                && !interrupted
+                && let Some(tid) = &turn_id
+            {
+                let params = json!({ "threadId": self.thread_id, "turnId": tid });
+                self.request("turn/interrupt", params).await.map_err(Fatal::Dead)?;
+                interrupted = true;
+                deadline = Some(tokio::time::Instant::now() + INTERRUPT_GRACE);
             }
             let msg = tokio::select! {
                 () = cmd.out.closed(), if !cancelled => { cancelled = true; continue; }
@@ -348,10 +349,10 @@ impl Conn {
                 };
                 match method {
                     "item/agentMessage/delta" if ours(p, &["turnId"]) && !cancelled => {
-                        if let Some(d) = p["delta"].as_str().filter(|d| !d.is_empty()) {
-                            if cmd.out.send(Ok(d.to_owned())).await.is_err() {
-                                cancelled = true;
-                            }
+                        if let Some(d) = p["delta"].as_str().filter(|d| !d.is_empty())
+                            && cmd.out.send(Ok(d.to_owned())).await.is_err()
+                        {
+                            cancelled = true;
                         }
                     }
                     "turn/completed" if ours(p, &["turn", "id"]) => {

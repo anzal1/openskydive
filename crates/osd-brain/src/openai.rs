@@ -157,10 +157,10 @@ impl Inner {
             Auth::None => Ok(None),
             Auth::Bearer(k) => Ok(Some((k.clone(), None))),
             Auth::Gcloud { project } => {
-                if let Some((t, at)) = self.token.lock().unwrap().as_ref() {
-                    if at.elapsed() < TOKEN_TTL {
-                        return Ok(Some((t.clone(), Some(project.clone()))));
-                    }
+                if let Some((t, at)) = self.token.lock().unwrap().as_ref()
+                    && at.elapsed() < TOKEN_TTL
+                {
+                    return Ok(Some((t.clone(), Some(project.clone()))));
                 }
                 let out = tokio::process::Command::new("gcloud")
                     .args(["auth", "print-access-token"])
