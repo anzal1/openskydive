@@ -12,7 +12,7 @@ mod codex;
 mod fake;
 mod openai;
 
-pub use claude_cli::{ClaudeCli, ClaudeCliConfig, ClaudeCliSession, CliEvent, parse_cli_line};
+pub use claude_cli::{ClaudeCli, ClaudeCliConfig, ClaudeCliSession, CliEvent, WARM_UP_TURN, parse_cli_line};
 pub use codex::{CodexAppServer, CodexConfig, CodexSession};
 pub use fake::{FakeBrain, FakeSession, Reply};
 pub use openai::{Auth, BrainConfig, OpenAiCompatible, OpenAiSession, SseItem, SseParser, Usage};

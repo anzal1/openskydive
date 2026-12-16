@@ -2050,6 +2050,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "osd-bridge"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "osd-brain",
+ "osd-core",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+]
+
+[[package]]
 name = "osd-core"
 version = "0.1.0"
 dependencies = [

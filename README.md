@@ -82,6 +82,30 @@ Then:
 npm run demo:browser   # records a video to media/raw/
 ```
 
+## Your Claude subscription as the brain
+
+`osd-app` can drive the official `claude` CLI directly (`--brain claude-cli`), or reach it through `osd-bridge`, a small local server that speaks the OpenAI chat-completions protocol. The bridge is how a container (the Linux demo) uses the subscription of the Mac it runs on.
+
+**Default model: `haiku`.** Measured here, a turn on a hot Haiku session takes about 1 s to the first token. Sonnet is about 1.4 s and smarter on hard screens; switch with `brain.model = "sonnet"` or `osd-bridge --model sonnet`. The session is primed at start-up with a turn shaped like a real one (system prompt, an empty screen, the reply discarded), so the first command lands on a hot session.
+
+```sh
+cargo run -p osd-bridge --release          # prints a bearer token, writes it to ~/.config/openskydive/bridge-token (mode 600)
+```
+
+- Listens on `127.0.0.1:8787`: `POST /v1/chat/completions` (SSE streaming or not) and `GET /v1/models`. Every request needs `Authorization: Bearer <token>`.
+- A Docker container on Colima reaches it at `http://host.docker.internal:8787/v1`, even though the bridge listens on loopback only (checked: Colima forwards `host.docker.internal`, which is `192.168.5.2`, to the Mac's loopback). So there is no reason to bind wider, and `--bind` should stay `127.0.0.1`.
+- Pass the token to a container with `OSD_API_KEY="$(cat ~/.config/openskydive/bridge-token)"`.
+- Only the official CLI is spawned. The bridge never reads Claude's credential files.
+
+How stateless requests map onto a warm session:
+
+- One warm `claude` process per model plus system prompt (or per `X-Conversation-Id`). A changed system prompt opens a new one; at most 4 stay open, least recently used goes first.
+- Only the last user message is sent when the session already holds the rest (osd-app sends one system and one user message per turn). A request with history the session has not seen resets it and replays the transcript once.
+- A session is recycled after 40 turns, so context never grows without bound.
+- One request at a time per session. Up to 2 more wait; beyond that the answer is HTTP 429 `session_busy`. A client that disconnects interrupts its turn.
+- When the subscription hits a usage or rate limit, the answer is HTTP 429 `rate_limit_exceeded` with the CLI's own message.
+- Not supported: tool calls, images, `temperature`, `max_tokens` (ignored).
+
 ## Layout
 
 ```

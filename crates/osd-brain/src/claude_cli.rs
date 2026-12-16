@@ -124,6 +124,9 @@ pub fn parse_cli_line(line: &str) -> CliEvent {
     }
 }
 
+/// The priming turn: the shape of a real turn with an empty scene, and nothing to do.
+pub const WARM_UP_TURN: &str = "Screen (rev 0):\n#e1 window \"Warm-up\" app=warmup\nDone so far: nothing\nMode: FINAL\nUser said: \"\" (this is a warm-up, nothing to do, reply with the single line: done)";
+
 type Reply = mpsc::Sender<Result<String, BrainError>>;
 
 struct Job {
@@ -274,7 +277,10 @@ impl Session for ClaudeCliSession {
     }
 
     async fn warm_up(&mut self) -> Result<(), BrainError> {
-        let s = self.send(Turn::text("Warm-up turn. Reply with the single line: done")).await?;
+        // A turn shaped like a real one (screen, history, mode, utterance) so the first real
+        // command lands on a hot session: process up, prompt cache written, the same reply path
+        // already used once. The reply is discarded.
+        let s = self.send(Turn::text(WARM_UP_TURN)).await?;
         s.collect().await.map(drop)
     }
 }

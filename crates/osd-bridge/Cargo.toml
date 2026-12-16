@@ -1,0 +1,28 @@
+[package]
+name = "osd-bridge"
+description = "Serves your Claude subscription as a local OpenAI-compatible endpoint, backed by one warm official `claude` CLI session"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "osd_bridge"
+path = "src/lib.rs"
+
+[[bin]]
+name = "osd-bridge"
+path = "src/main.rs"
+
+[dependencies]
+osd-brain = { path = "../osd-brain" }
+osd-core = { path = "../osd-core" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "sync", "time", "net", "io-util", "signal"] }
+clap = { version = "4", features = ["derive", "env"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
