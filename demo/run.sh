@@ -8,7 +8,7 @@
 #   ./demo/run.sh status | logs | shot out.png
 #
 # Flags: --brain fake|openai-compatible|claude-cli  --url BASE_URL  --model NAME  --key-env VAR
-#        --port 6080  --rebuild (ignore the image cache)
+#        --port 6080  --rebuild (ignore the image cache)  --binary PATH (a local Linux osd-app)
 # Never touches Colima's settings. Only a container named osd-demo is started or removed.
 set -euo pipefail
 
@@ -18,7 +18,7 @@ image=osd-demo
 name=osd-demo
 ctx="$repo/../openskydive.noindex/demo-ctx" # under $HOME: Colima shares only $HOME with its VM
 
-brain=openai-compatible url="http://host.docker.internal:8787/v1" model="claude" key_env="" port=6080 rebuild=0 cmd=start shotfile=""
+brain=openai-compatible url="http://host.docker.internal:8787/v1" model="claude" key_env="" port=6080 rebuild=0 cmd=start shotfile="" binary=""
 while [ $# -gt 0 ]; do
   case "$1" in
     start|stop|status|logs|stage) cmd="$1" ;;
@@ -29,12 +29,33 @@ while [ $# -gt 0 ]; do
     --key-env) key_env="${2:?}"; shift ;;
     --port) port="${2:?}"; shift ;;
     --rebuild) rebuild=1 ;;
+    --binary) binary="${2:?}"; shift ;;
     -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1 (try --help)" >&2; exit 2 ;;
   esac
   shift
 done
 case "$brain" in fake|openai-compatible|claude-cli) ;; *) echo "--brain must be fake, openai-compatible or claude-cli" >&2; exit 2 ;; esac
+
+# The Linux osd-app comes from CI (linux-demo-binary workflow): the newest successful run on this
+# branch. --binary PATH uses a local build instead.
+fetch_binary() {
+  mkdir -p "$ctx/bin"
+  if [ -n "$binary" ]; then install -m 755 "$binary" "$ctx/bin/osd-app"; return; fi
+  local arch; arch=$(docker info --format '{{.Architecture}}' 2>/dev/null || uname -m)
+  case "$arch" in aarch64|arm64) arch=arm64 ;; *) arch=x64 ;; esac
+  command -v gh >/dev/null || { echo "gh (GitHub CLI) is needed to fetch the prebuilt agent, or pass --binary PATH" >&2; exit 1; }
+  local branch; branch=$(git -C "$repo" rev-parse --abbrev-ref HEAD)
+  local run; run=$(gh run list -R anzal1/openskydive -w linux-demo-binary.yml -b "$branch" -s success -L 1 --json databaseId -q '.[0].databaseId')
+  [ -n "$run" ] || { echo "no successful linux-demo-binary build for $branch yet" >&2; exit 1; }
+  if [ "$(cat "$ctx/bin/.run" 2>/dev/null)" != "$run-$arch" ]; then
+    echo "fetching the Linux agent from CI run $run ($arch)"
+    local tmp; tmp=$(mktemp -d "$ctx/dl.XXXX")
+    gh run download "$run" -R anzal1/openskydive -n "osd-app-linux-$arch" -D "$tmp"
+    install -m 755 "$tmp/osd-app" "$ctx/bin/osd-app"
+    echo "$run-$arch" > "$ctx/bin/.run"
+  fi
+}
 
 need_docker() { docker info >/dev/null 2>&1 || { echo "Docker is not reachable. Start Colima (colima start) and try again." >&2; exit 1; }; }
 
@@ -63,6 +84,7 @@ PY
   cp "$repo/Cargo.lock" "$repo/rust-toolchain.toml" "$ctx/ws/"
   [ -f "$repo/rustfmt.toml" ] && cp "$repo/rustfmt.toml" "$ctx/ws/"
   cp "$here/Dockerfile" "$here/entry.sh" "$ctx/"
+  fetch_binary
   rsync -a --delete "$here/files/" "$ctx/files/"
 }
 
