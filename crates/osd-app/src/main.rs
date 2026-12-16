@@ -1,0 +1,175 @@
+use clap::{Parser, ValueEnum};
+use osd_app::config::{BrainKind, Config, ConfigError};
+use osd_app::fake::{parse_script, script_brain, script_host};
+use osd_app::input::AppCommand;
+use osd_app::runtime::{AppError, Outcome, drive, run_headless};
+use osd_app::timeline;
+use osd_brain::{ClaudeCli, FakeBrain, OpenAiCompatible};
+use osd_core::testing::FakeHost;
+use std::io::BufRead;
+use std::path::PathBuf;
+use tokio::sync::mpsc;
+
+#[derive(Parser)]
+#[command(name = "osd-app", version, about = "openskydive: a voice-driven computer-use agent with your own brain")]
+struct Args {
+    /// Use the offline fake desktop instead of the real host.
+    #[arg(long)]
+    fake_host: bool,
+    /// Override brain.kind from the config. `fake` replays a scripted plan and needs --script.
+    #[arg(long, value_enum)]
+    brain: Option<BrainArg>,
+    /// Run one command with no window, print the event timeline, and exit.
+    #[arg(long, value_name = "TEXT")]
+    script: Option<String>,
+    /// Config file. Default: ~/.config/openskydive/config.toml (written when missing).
+    #[arg(long, value_name = "PATH")]
+    config: Option<PathBuf>,
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum BrainArg {
+    ClaudeCli,
+    OpenaiCompatible,
+    Fake,
+}
+
+enum BrainSel {
+    Claude(ClaudeCli),
+    OpenAi(OpenAiCompatible),
+    Fake(FakeBrain),
+}
+
+enum HostSel {
+    Fake(FakeHost),
+    #[cfg(feature = "mac")]
+    Mac(osd_host_mac::MacHost),
+}
+
+macro_rules! with_brain {
+    ($sel:expr, $b:ident => $body:expr) => {
+        match $sel {
+            BrainSel::Claude($b) => $body,
+            BrainSel::OpenAi($b) => $body,
+            BrainSel::Fake($b) => $body,
+        }
+    };
+}
+
+macro_rules! with_host {
+    ($sel:expr, $h:ident => $body:expr) => {
+        match $sel {
+            HostSel::Fake($h) => $body,
+            #[cfg(feature = "mac")]
+            HostSel::Mac($h) => $body,
+        }
+    };
+}
+
+/// The one place the real macOS host plugs in. Build with `--features mac`.
+#[cfg(feature = "mac")]
+fn real_host() -> Result<HostSel, AppError> {
+    // Assumes osd_host_mac::MacHost::new() -> Result<MacHost, impl Display>.
+    osd_host_mac::MacHost::new().map(HostSel::Mac).map_err(|e| AppError::Other(format!("macOS host: {e}")))
+}
+
+#[cfg(not(feature = "mac"))]
+fn real_host() -> Result<HostSel, AppError> {
+    Err(AppError::Other("no real host in this build: rebuild with `--features mac`, or pass --fake-host".into()))
+}
+
+fn load_config(path: Option<PathBuf>) -> Result<Config, ConfigError> {
+    let path =
+        path.or_else(Config::default_path).ok_or_else(|| ConfigError::Invalid("cannot find a home directory for the config".into()))?;
+    Config::load_or_create(&path)
+}
+
+fn build(args: &Args, cfg: &Config) -> Result<(HostSel, BrainSel), AppError> {
+    let steps = parse_script(args.script.as_deref().unwrap_or_default());
+    let kind = match args.brain {
+        Some(BrainArg::Fake) => None,
+        Some(BrainArg::ClaudeCli) => Some(BrainKind::ClaudeCli),
+        Some(BrainArg::OpenaiCompatible) => Some(BrainKind::OpenaiCompatible),
+        None => Some(cfg.brain.kind.clone()),
+    };
+    let brain = match kind {
+        None if args.script.is_some() => BrainSel::Fake(script_brain(&steps)),
+        None => return Err(AppError::Other("--brain fake needs --script, it replays a plan for that sentence".into())),
+        // Starting the session at launch is what keeps the first turn warm: see runtime::drive.
+        Some(BrainKind::ClaudeCli) => BrainSel::Claude(ClaudeCli::new(cfg.claude_cli())),
+        Some(BrainKind::OpenaiCompatible) => BrainSel::OpenAi(OpenAiCompatible::new(cfg.openai(|n| std::env::var(n).ok())?)),
+    };
+    let host = if args.fake_host { HostSel::Fake(script_host(&steps)) } else { real_host()? };
+    Ok((host, brain))
+}
+
+fn print_outcome(o: &Outcome, brain: &str) {
+    println!("openskydive headless run (brain: {brain})");
+    println!("warm-up: {:.0} ms (brain session open before the command)", o.warm.as_secs_f64() * 1000.0);
+    println!("timeline:");
+    print!("{}", timeline::render(&o.entries));
+    let seq: Vec<String> = o.actions.iter().map(|c| c.to_line()).collect();
+    println!("actions: {}", if seq.is_empty() { "none".to_owned() } else { seq.join("; ") });
+}
+
+fn main() {
+    if let Err(e) = real_main() {
+        eprintln!("osd-app: {e}");
+        std::process::exit(1);
+    }
+}
+
+fn real_main() -> Result<(), AppError> {
+    let args = Args::parse();
+    let cfg = load_config(args.config.clone())?;
+    let (host, brain) = build(&args, &cfg)?;
+    let controller_cfg = cfg.controller();
+    let rt = tokio::runtime::Builder::new_multi_thread().enable_all().build().map_err(|e| AppError::Other(e.to_string()))?;
+
+    if let Some(text) = args.script.clone() {
+        let brain_name = match &brain {
+            BrainSel::Claude(_) => "claude-cli",
+            BrainSel::OpenAi(_) => "openai-compatible",
+            BrainSel::Fake(_) => "fake",
+        };
+        let outcome =
+            rt.block_on(async { with_host!(host, h => with_brain!(&brain, b => run_headless(h, b, controller_cfg, &text).await)) })?;
+        print_outcome(&outcome, brain_name);
+        return Ok(());
+    }
+
+    // Windowed: the overlay owns the main thread; the controller runs on its own runtime.
+    let (tx, rx) = mpsc::unbounded_channel::<AppCommand>();
+    let on_action = {
+        let tx = tx.clone();
+        move |a| {
+            let _ = tx.send(AppCommand::from_island(a));
+        }
+    };
+    let hotkey = cfg.input.hotkey.clone();
+    osd_overlay::run(on_action, move |overlay| {
+        // Hotkey registration must happen on the main thread, which is where `setup` runs.
+        match osd_app::hotkey::register(&hotkey, tx.clone()) {
+            Ok(manager) => std::mem::forget(manager), // lives as long as the process
+            Err(e) => eprintln!("osd-app: {e} (continuing without a hotkey)"),
+        }
+        // Until the overlay grows a text field, the command bar is a line on stdin.
+        let stdin_tx = tx.clone();
+        std::thread::spawn(move || {
+            for line in std::io::stdin().lock().lines().map_while(Result::ok) {
+                if stdin_tx.send(AppCommand::Type(line)).is_err() {
+                    break;
+                }
+            }
+        });
+        std::thread::spawn(move || {
+            let result = rt
+                .block_on(async { with_host!(host, h => with_brain!(&brain, b => drive(h, b, controller_cfg, Some(overlay), rx).await)) });
+            if let Err(e) = &result {
+                eprintln!("osd-app: {e}");
+            }
+            std::process::exit(i32::from(result.is_err()));
+        });
+    });
+    Ok(())
+}

@@ -1,0 +1,35 @@
+[package]
+name = "osd-app"
+description = "The openskydive app: config, brain, host, hotkey, command bar and overlay wired into one binary"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "osd-app"
+path = "src/main.rs"
+
+[features]
+default = []
+# Real macOS host. Off by default so the crate builds everywhere with the fake host.
+mac = ["dep:osd-host-mac"]
+
+[dependencies]
+osd-protocol = { path = "../osd-protocol" }
+osd-core = { path = "../osd-core" }
+osd-brain = { path = "../osd-brain" }
+osd-overlay = { path = "../osd-overlay" }
+osd-host-mac = { path = "../osd-host-mac", optional = true }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "sync", "time"] }
+toml = "1"
+clap = { version = "4", features = ["derive"] }
+# Global hotkey: tauri-apps/global-hotkey, the maintained cross-platform one (macOS, Windows, X11).
+global-hotkey = "0.11"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
