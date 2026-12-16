@@ -1,5 +1,5 @@
 use clap::{Parser, ValueEnum};
-use osd_app::config::{BrainKind, Config, ConfigError};
+use osd_app::config::{BrainKind, Config, ConfigError, VoiceMode};
 use osd_app::fake::{parse_script, script_brain, script_host};
 use osd_app::input::AppCommand;
 use osd_app::runtime::{AppError, Outcome, drive, run_headless};
@@ -187,9 +187,12 @@ fn real_main() -> Result<(), AppError> {
         }
     };
     let hotkey = cfg.input.hotkey.clone();
+    // Voice loads its model in the background; the hotkey can hold the slot at once.
+    let voice = osd_app::voice::start(&cfg.voice, tx.clone());
+    let push_to_talk = (cfg.voice.mode == VoiceMode::PushToTalk).then_some(voice);
     osd_overlay::run(on_action, move |overlay| {
         // Hotkey registration must happen on the main thread, which is where `setup` runs.
-        match osd_app::hotkey::register(&hotkey, tx.clone()) {
+        match osd_app::hotkey::register(&hotkey, tx.clone(), push_to_talk) {
             Ok(manager) => std::mem::forget(manager), // lives as long as the process
             Err(e) => eprintln!("osd-app: {e} (continuing without a hotkey)"),
         }

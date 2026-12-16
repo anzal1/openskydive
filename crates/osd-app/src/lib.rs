@@ -6,6 +6,7 @@
 //!   (the live loop that the overlay and the hotkey feed).
 //! - `observed`: a host wrapper so the overlay and the timeline hear every notice and action.
 //! - `input`: `input::AppCommand` and the `input::VoiceInput` seam for the voice lane.
+//! - `voice`: starts the voice lane (microphone, VAD, speech to text) from `[voice]` in the config.
 //! - `fake`: the offline desktop and scripted brain behind `--fake-host --brain fake`.
 
 pub mod config;
@@ -15,6 +16,7 @@ pub mod input;
 pub mod observed;
 pub mod runtime;
 pub mod timeline;
+pub mod voice;
 
 pub use config::Config;
 pub use runtime::{AppError, Outcome, drive, run_headless};

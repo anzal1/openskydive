@@ -27,6 +27,17 @@ model = "haiku"
 # Opens the typed command bar. Format: modifiers joined by +, then a key.
 hotkey = "ctrl+space"
 
+[voice]
+# "off": the typed command bar only (no microphone is opened).
+# "push-to-talk": hold the hotkey and speak, let go to send. A quick tap still opens the bar.
+# "always-listening": a voice activity detector finds where each command starts and ends.
+mode = "off"
+# An interpreter that has `mlx-audio` installed (the speech engine runs in it).
+python = "python3"
+# Where the speech model is: a folder, or a Hugging Face repo that is ALREADY in your local cache.
+# Nothing is ever downloaded.
+model = "mlx-community/Qwen3-ASR-0.6B-bf16"
+
 [policy]
 # Risky actions (send, delete, pay) show this countdown before they fire. You can still cancel.
 stage_countdown_ms = 2000
@@ -86,6 +97,28 @@ impl Default for InputSection {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum VoiceMode {
+    Off,
+    PushToTalk,
+    AlwaysListening,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct VoiceSection {
+    pub mode: VoiceMode,
+    pub python: String,
+    pub model: String,
+}
+
+impl Default for VoiceSection {
+    fn default() -> Self {
+        Self { mode: VoiceMode::Off, python: "python3".into(), model: "mlx-community/Qwen3-ASR-0.6B-bf16".into() }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct PolicySection {
@@ -114,6 +147,7 @@ impl Default for PolicySection {
 pub struct Config {
     pub brain: BrainSection,
     pub input: InputSection,
+    pub voice: VoiceSection,
     pub policy: PolicySection,
 }
 
@@ -134,6 +168,9 @@ impl Config {
         }
         if self.policy.max_passes == 0 {
             return bad("policy.max_passes must be at least 1");
+        }
+        if self.voice.mode != VoiceMode::Off && (self.voice.python.trim().is_empty() || self.voice.model.trim().is_empty()) {
+            return bad("voice.python and voice.model must not be empty when voice is on");
         }
         if let Err(e) = self.input.hotkey.parse::<global_hotkey::hotkey::HotKey>() {
             return Err(ConfigError::Invalid(format!("input.hotkey \"{}\": {e}", self.input.hotkey)));
@@ -219,6 +256,15 @@ mod tests {
         assert_eq!(c.controller().stage_countdown, Duration::from_secs(5));
         assert_eq!(c.controller().max_passes, 3);
         assert_eq!(c.input.hotkey, "cmd+shift+k");
+    }
+
+    #[test]
+    fn voice_is_off_by_default_and_the_mode_names_parse() {
+        assert_eq!(Config::parse("").unwrap().voice.mode, VoiceMode::Off);
+        assert_eq!(Config::parse("[voice]\nmode = \"push-to-talk\"").unwrap().voice.mode, VoiceMode::PushToTalk);
+        assert_eq!(Config::parse("[voice]\nmode = \"always-listening\"").unwrap().voice.mode, VoiceMode::AlwaysListening);
+        assert!(Config::parse("[voice]\nmode = \"shouting\"").is_err());
+        assert!(Config::parse("[voice]\nmode = \"push-to-talk\"\nmodel = \"\"").is_err());
     }
 
     #[test]

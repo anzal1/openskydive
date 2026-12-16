@@ -88,3 +88,11 @@ Differences from the JavaScript proof of concept:
 - Persistent sessions (claude CLI, Codex) get a full scene once, then diffs. Stateless endpoints get the full scene every turn. The fixed system prompt and grammar go in when the session opens, so provider caches see a stable prefix.
 - The staged-send summary is built from the filled fields next to the button, so hosts do not need a `sendSummary` call.
 - Only a whole utterance of `stop`, `cancel`, `no` or `wait` cancels; "Sam, no, Priya" is a correction.
+
+## The voice lane
+
+`osd-voice` is the speech-in layer. Microphone audio (cpal, any device rate) is resampled to 16 kHz mono, passes through a lock-free ring buffer, and is cut into utterances by a gate: the held hotkey (push-to-talk) or a pure-Rust energy plus spectral voice activity detector (always-listening). A partial transcript is requested about every 300 ms while speech continues and a final when it ends. The app sends partials as revisable `SpeechPartial` events of one utterance and the final as `SpeechFinal`, so each revision bumps the generation.
+
+Speech to text sits behind one `SpeechToText` trait. None of the models on this machine load in a Rust runtime as they are (MLX-format Whisper and Qwen3-ASR; candle's whisper needs the Hugging Face layout, whisper-rs needs ggml, ort needs ONNX), so the shipped engine is a subprocess speaking JSON lines, running Qwen3-ASR on MLX (`engines/mlx_engine.py`). A cloud service or a native model drops in by implementing the trait. Models are only read from the local cache; nothing is downloaded.
+
+Turn it on in `~/.config/openskydive/config.toml` with `[voice] mode = "push-to-talk"` or `"always-listening"`. The microphone stays open while voice is on (the pre-roll needs it), so macOS shows its mic indicator.

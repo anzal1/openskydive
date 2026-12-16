@@ -9,6 +9,8 @@ pub enum AppCommand {
     OpenBar,
     /// A line typed in the command bar. Goes to the controller as a final transcript.
     Type(String),
+    /// Words from the voice lane: partials revise the live transcript, a final is a command.
+    Heard(Speech),
     /// Island Stop / Esc: the same as saying "stop".
     Stop,
     /// Island Confirm / Return: skip the countdown of a staged action.

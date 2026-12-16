@@ -1,0 +1,28 @@
+[package]
+name = "osd-voice"
+description = "The openskydive voice lane: microphone, voice activity detection and pluggable speech to text"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = []
+# Real microphone through cpal (CoreAudio, WASAPI, ALSA). Off by default so the crate builds
+# anywhere without audio headers; the file path (tests, `--wav`) needs none of it.
+mic = ["dep:cpal", "dep:ringbuf"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["sync"] }
+# cpal 0.18: the maintained cross-platform audio I/O crate (RustAudio, Apache-2.0).
+cpal = { version = "0.18", optional = true }
+# Lock-free SPSC ring between the audio callback and the reader thread.
+ringbuf = { version = "0.6", optional = true }
+base64 = "0.22"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util", "macros", "rt"] }

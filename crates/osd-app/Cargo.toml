@@ -14,17 +14,21 @@ path = "src/main.rs"
 [features]
 default = []
 # Real macOS host. Off by default so the crate builds everywhere with the fake host.
-mac = ["dep:osd-host-mac"]
+mac = ["dep:osd-host-mac", "mic"]
 # Real Linux host (AT-SPI2, X11 input). Off by default so the crate builds everywhere with the fake host.
 linux = ["dep:osd-host-linux"]
+# The microphone, through cpal. On by default with the mac and windows hosts; on Linux add it yourself
+# (it needs the ALSA headers, libasound2-dev).
+mic = ["osd-voice/mic"]
 # Real Windows host (UI Automation, SendInput). Off by default so the crate builds everywhere with the fake host.
-windows = ["dep:osd-host-windows"]
+windows = ["dep:osd-host-windows", "mic"]
 
 [dependencies]
 osd-protocol = { path = "../osd-protocol" }
 osd-core = { path = "../osd-core" }
 osd-brain = { path = "../osd-brain" }
 osd-overlay = { path = "../osd-overlay" }
+osd-voice = { path = "../osd-voice" }
 osd-host-mac = { path = "../osd-host-mac", optional = true }
 osd-host-linux = { path = "../osd-host-linux", optional = true }
 osd-host-windows = { path = "../osd-host-windows", optional = true }

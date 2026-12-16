@@ -210,8 +210,36 @@ pub async fn drive<H: Host, B: Brain>(
 
     let utterance = AtomicU64::new(0);
     let say = |text: &str| Event::SpeechFinal { utterance: utterance.fetch_add(1, Ordering::Relaxed) + 1, text: text.to_owned() };
+    // Utterance ids for the voice lane: partials share one id until its final closes it, so the
+    // controller sees revisions of one utterance and bumps the generation on each.
+    let mut voice_utterance: Option<u64> = None;
     while let Some(cmd) = cmds.recv().await {
         match cmd {
+            AppCommand::Heard(speech) => {
+                let ev = match speech {
+                    Speech::Partial(text) => {
+                        let utterance = *voice_utterance.get_or_insert_with(|| utterance.fetch_add(1, Ordering::Relaxed) + 1);
+                        Event::SpeechPartial { utterance, text }
+                    }
+                    Speech::Final(text) => {
+                        let utterance = voice_utterance.take().unwrap_or_else(|| utterance.fetch_add(1, Ordering::Relaxed) + 1);
+                        Event::SpeechFinal { utterance, text }
+                    }
+                };
+                if matches!(&ev, Event::SpeechFinal { text, .. } if text.trim().is_empty()) {
+                    continue;
+                }
+                if let Some(ov) = &overlay {
+                    let ev = ev.clone();
+                    ov.apply(move |m| {
+                        if matches!(ev, Event::SpeechFinal { .. }) {
+                            m.resume();
+                        }
+                        m.on_event(&ev, Instant::now());
+                    });
+                }
+                controller.handle(ev).await;
+            }
             AppCommand::Type(text) if !text.trim().is_empty() => {
                 let ev = say(text.trim());
                 if let Some(ov) = &overlay {
@@ -254,14 +282,6 @@ pub async fn drive<H: Host, B: Brain>(
     Ok(())
 }
 
-/// Turn a transcript update into the app's own commands (for the voice lane).
-pub fn speech_to_command(s: Speech) -> Option<AppCommand> {
-    match s {
-        Speech::Final(t) => Some(AppCommand::Type(t)),
-        Speech::Partial(_) => None,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -289,6 +309,32 @@ mod tests {
         let mut send = el("e2", "button", "Share");
         send.risk = Risk::Send;
         Scene { revision: 1, elements: vec![body, send] }
+    }
+
+    /// Spoken words reach the controller as one revisable utterance: partials, then a final.
+    #[tokio::test(start_paused = true)]
+    async fn heard_partials_and_a_final_drive_the_controller() {
+        let brain = FakeBrain::new(vec![Reply::new().line(0, r#"type #e1 "milk""#)]);
+        let host = FakeHost::new(desk());
+        let cfg =
+            osd_core::Config { intent_dwell: Duration::ZERO, spec_debounce: Duration::from_millis(250), ..osd_core::Config::default() };
+        let (tx, rx) = mpsc::unbounded_channel();
+        let run = {
+            let host = host.clone();
+            tokio::spawn(async move { drive(host, &brain, cfg, None, rx).await })
+        };
+        let pause = |ms| tokio::time::sleep(Duration::from_millis(ms));
+        tx.send(AppCommand::Heard(Speech::Partial("write".into()))).unwrap();
+        pause(50).await;
+        tx.send(AppCommand::Heard(Speech::Partial("write milk in".into()))).unwrap();
+        pause(50).await;
+        tx.send(AppCommand::Heard(Speech::Final("write milk in the note".into()))).unwrap();
+        pause(600).await;
+        assert_eq!(host.completed().len(), 1, "the final ran the plan once");
+        tx.send(AppCommand::Heard(Speech::Final("   ".into()))).unwrap(); // an empty final is ignored
+        pause(50).await;
+        tx.send(AppCommand::Quit).unwrap();
+        run.await.unwrap().unwrap();
     }
 
     /// The island's Confirm skips the countdown and its Undo puts the typed text back.
