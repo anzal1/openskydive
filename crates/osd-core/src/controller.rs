@@ -2,11 +2,11 @@ use crate::policy::{DefaultPolicy, Mode, Policy, Request, Verdict};
 use crate::prompt::{TurnInput, build_turn, system_prompt};
 use osd_brain::{Brain, BrainError, Session, Turn};
 use osd_protocol::grammar::{Line, LineBuffer, ParseError, parse_line};
-use osd_protocol::{Command, Effect, Element, Event, Gen, Host, HostError, Notice, Reflex, Scene};
+use osd_protocol::{Command, Effect, Element, Event, Gen, Host, HostError, Notice, Reflex, Risk, Scene};
 use std::future::Future;
 use std::sync::{Arc, Mutex as StdMutex};
 use std::time::Duration;
-use tokio::sync::{Mutex, broadcast};
+use tokio::sync::{Mutex, broadcast, oneshot};
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep};
 
@@ -69,8 +69,23 @@ pub enum ReportKind {
     },
     Staged {
         summary: String,
+        risk: Risk,
     },
+    /// The user skipped the countdown: the staged action goes ahead now.
+    Confirmed,
     Unstaged,
+    /// The brain said the whole request takes `total` actions.
+    Plan {
+        total: u32,
+    },
+    /// An action was put back the way it was.
+    Undone {
+        command: Command,
+    },
+    /// Undo declined, with the reason. Nothing was changed.
+    UndoRefused {
+        why: String,
+    },
     /// Real input arrived; the agent stopped after `elapsed`.
     Takeover {
         elapsed: Duration,
@@ -95,6 +110,19 @@ pub struct Report {
     pub kind: ReportKind,
 }
 
+/// What the journal remembers about one action that changed something: enough to put it back, and
+/// to check that nothing else touched it since.
+#[derive(Debug, Clone)]
+struct Journal {
+    command: Command,
+    /// The target before the action (identity and old value), for actions on a field.
+    before: Option<Element>,
+    /// The field's value as read back after the action. Undo only goes ahead if it still holds.
+    after_value: Option<String>,
+}
+
+const JOURNAL_MAX: usize = 64;
+
 struct State {
     generation: Gen,
     paused: bool,
@@ -107,6 +135,9 @@ struct State {
     seen: Option<Scene>,
     plan: Option<JoinHandle<()>>,
     staged: bool,
+    /// Wakes the countdown early. Only present while an action is staged.
+    confirm: Option<oneshot::Sender<()>>,
+    journal: Vec<Journal>,
     reflexed: Option<String>,
     last_word: Option<Instant>,
     reflexes: Vec<Reflex>,
@@ -186,6 +217,8 @@ impl<H: Host, B: Brain> Controller<H, B> {
             seen: None,
             plan: None,
             staged: false,
+            confirm: None,
+            journal: Vec::new(),
             reflexed: None,
             last_word: None,
             reflexes,
@@ -216,6 +249,25 @@ impl<H: Host, B: Brain> Controller<H, B> {
 
     pub fn is_paused(&self) -> bool {
         self.inner.state.lock().unwrap().paused
+    }
+
+    /// Skip the countdown: the staged action goes ahead now, after the same last pre-fire check.
+    /// Returns whether anything was staged.
+    pub fn confirm(&self) -> bool {
+        let tx = self.inner.state.lock().unwrap().confirm.take();
+        tx.is_some_and(|tx| tx.send(()).is_ok())
+    }
+
+    /// How many actions can still be undone.
+    pub fn undoable(&self) -> usize {
+        self.inner.state.lock().unwrap().journal.len()
+    }
+
+    /// Put the most recent action back, only if the state it left is still exactly there. Stops
+    /// whatever the agent is doing first. Reports [`ReportKind::Undone`] or
+    /// [`ReportKind::UndoRefused`]; returns whether anything was restored.
+    pub async fn undo(&self) -> bool {
+        self.inner.undo().await
     }
 
     /// Process host events until the host closes its stream.
@@ -273,6 +325,7 @@ impl<H: Host, B: Brain> Inner<H, B> {
         let (generation, plan, staged) = {
             let mut s = self.state.lock().unwrap();
             s.generation = s.generation.next();
+            s.confirm = None;
             (s.generation, s.plan.take(), std::mem::take(&mut s.staged))
         };
         if let Some(h) = plan {
@@ -457,6 +510,11 @@ impl<H: Host, B: Brain> Inner<H, B> {
                 self.report(generation, ReportKind::Think(t));
                 Flow::Next
             }
+            Ok(Line::Plan(total)) => {
+                self.host.notice(Notice::Plan { generation, total }).await;
+                self.report(generation, ReportKind::Plan { total });
+                Flow::Next
+            }
             Ok(Line::Act(Command::Done)) => Flow::Done,
             Ok(Line::Act(cmd)) => match self.fire(generation, mode, cmd, clocks).await {
                 Fired::Acted(effect) if effect.invalidates_plan() => Flow::Replan,
@@ -539,13 +597,26 @@ impl<H: Host, B: Brain> Inner<H, B> {
         }
         if let Some(summary) = staged_summary {
             let countdown = self.cfg.stage_countdown;
-            self.state.lock().unwrap().staged = true;
-            self.host.notice(Notice::Staged { generation, summary: summary.clone(), countdown_ms: countdown.as_millis() as u64 }).await;
-            self.report(generation, ReportKind::Staged { summary });
-            sleep(countdown).await; // a new generation or a takeover aborts this task
+            let risk = target.as_ref().map_or(Risk::None, |t| t.risk);
+            let (confirm_tx, confirm_rx) = oneshot::channel();
+            {
+                let mut s = self.state.lock().unwrap();
+                s.staged = true;
+                s.confirm = Some(confirm_tx);
+            }
+            self.host
+                .notice(Notice::Staged { generation, summary: summary.clone(), countdown_ms: countdown.as_millis() as u64, risk })
+                .await;
+            self.report(generation, ReportKind::Staged { summary, risk });
+            // A new generation or a takeover aborts this task; Confirm ends the wait early.
+            tokio::select! {
+                () = sleep(countdown) => {}
+                Ok(()) = confirm_rx => self.report(generation, ReportKind::Confirmed),
+            }
             if !std::mem::take(&mut self.state.lock().unwrap().staged) {
                 return Fired::Aborted;
             }
+            self.state.lock().unwrap().confirm = None;
             self.host.notice(Notice::Unstaged { generation }).await;
         }
         // the screen may have moved during the outline or the countdown: look once more
@@ -555,7 +626,14 @@ impl<H: Host, B: Brain> Inner<H, B> {
         clocks.first_action.get_or_insert_with(Instant::now);
         match self.host.act(cmd.clone()).await {
             Ok(res) if res.ok => {
+                let entry = self.journal_entry(&cmd, target).await;
                 let mut s = self.state.lock().unwrap();
+                if let Some(entry) = entry {
+                    s.journal.push(entry);
+                    if s.journal.len() > JOURNAL_MAX {
+                        s.journal.remove(0);
+                    }
+                }
                 if let Command::Type { target, .. } = &cmd {
                     s.history.retain(|h| !matches!(h, Command::Type { target: t, .. } if t == target));
                 }
@@ -580,6 +658,87 @@ impl<H: Host, B: Brain> Inner<H, B> {
                 self.report(generation, ReportKind::HostError(e.to_string()));
                 Fired::Skipped
             }
+        }
+    }
+}
+
+/// How to put an action back, decided once the action has run.
+enum Inverse {
+    /// Retype the field's old value.
+    Retype { target: osd_protocol::ElementRef, old: String },
+    /// Scroll the other way. Scroll position cannot be read back, so nothing is verified: it is a
+    /// view change that loses no data.
+    Unscroll(Command),
+}
+
+impl<H: Host, B: Brain> Inner<H, B> {
+    /// Record what `cmd` changed. Only actions that can be put back get an entry: typing into a
+    /// field (the old value is kept) and scrolling. Clicks, keys and `open` have effects the
+    /// controller cannot see, so they are never offered for undo.
+    async fn journal_entry(&self, cmd: &Command, target: Option<Element>) -> Option<Journal> {
+        match cmd {
+            Command::Type { target: t, .. } => {
+                let before = target?;
+                // Read the field back: this is the state undo will check it is still in.
+                let after_value = self.host.scene().await.ok().and_then(|sc| sc.get(t).and_then(|e| e.value.clone()));
+                Some(Journal { command: cmd.clone(), before: Some(before), after_value: Some(after_value.unwrap_or_default()) })
+            }
+            Command::Scroll { .. } => Some(Journal { command: cmd.clone(), before: None, after_value: None }),
+            _ => None,
+        }
+    }
+
+    fn inverse(entry: &Journal) -> Option<Inverse> {
+        match &entry.command {
+            Command::Type { target, .. } => {
+                let old = entry.before.as_ref()?.value.clone().unwrap_or_default();
+                Some(Inverse::Retype { target: target.clone(), old })
+            }
+            Command::Scroll { target, dx, dy } => Some(Inverse::Unscroll(Command::Scroll { target: target.clone(), dx: -dx, dy: -dy })),
+            _ => None,
+        }
+    }
+
+    async fn undo(&self) -> bool {
+        // Undo means stop first: a plan still running would write over what is being restored.
+        let generation = self.bump().await;
+        let entry = self.state.lock().unwrap().journal.pop();
+        let refuse = |why: String| {
+            self.report(generation, ReportKind::UndoRefused { why });
+            false
+        };
+        let Some(entry) = entry else { return refuse("nothing to undo".into()) };
+        let Some(inverse) = Self::inverse(&entry) else { return refuse(format!("{} cannot be undone", entry.command.to_line())) };
+        if let Inverse::Retype { target, .. } = &inverse {
+            let scene = match self.host.scene().await {
+                Ok(s) => s,
+                Err(e) => return refuse(format!("cannot read the screen: {e}")),
+            };
+            let (Some(now), Some(before)) = (scene.get(target), entry.before.as_ref()) else {
+                return refuse(format!("{target} is no longer on screen; left as it is"));
+            };
+            if !now.same_target(before) {
+                return refuse(format!("{target} is a different element now; left as it is"));
+            }
+            if now.value.clone().unwrap_or_default() != entry.after_value.clone().unwrap_or_default() {
+                return refuse(format!("{} changed since the agent typed it; left as it is", now.name));
+            }
+            if now.flags.secure || now.flags.disabled {
+                return refuse(format!("{} cannot be written to now; left as it is", now.name));
+            }
+        }
+        let command = match inverse {
+            Inverse::Retype { target, old } => Command::Type { target, text: old },
+            Inverse::Unscroll(c) => c,
+        };
+        match self.host.act(command).await {
+            Ok(res) if res.ok => {
+                self.state.lock().unwrap().history.retain(|h| h != &entry.command);
+                self.report(generation, ReportKind::Undone { command: entry.command });
+                true
+            }
+            Ok(res) => refuse(res.error.unwrap_or_else(|| "host refused".into())),
+            Err(e) => refuse(e.to_string()),
         }
     }
 }

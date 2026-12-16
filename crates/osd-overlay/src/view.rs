@@ -3,12 +3,14 @@
 
 use crate::model::{Island, OverlayModel, Piece, Ring, RingTone};
 use crate::theme::*;
-use rune::{Anim, BackdropBlur, Color, Curve, Cx, El, Icon, Shadow, Span, Transition, col, el, icon, row, text};
+use osd_protocol::Risk;
+use rune::{Anim, BackdropBlur, Color, Curve, Cx, El, Icon, Shadow, Span, TextEdit, Transition, col, el, icon, row, text, text_input};
 use std::sync::Arc;
 use std::time::Duration;
+use std::time::Instant;
 
-/// What the user pressed on the island.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// What the user pressed on the island, or typed into its command bar.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Action {
     /// Cancel the staged action (Esc).
     Cancel,
@@ -16,6 +18,12 @@ pub enum Action {
     SendNow,
     Undo,
     Resume,
+    /// Return in the command bar: this text is the user's request, as a final transcript.
+    Submit(String),
+    /// First Esc: the command bar closed. The app may release the keyboard after the window.
+    CloseBar,
+    /// Esc twice: stop the run.
+    StopRun,
 }
 
 pub type ActionSink = Arc<dyn Fn(Action) + Send + Sync>;
@@ -32,6 +40,12 @@ pub struct OverlayState {
     /// Draw the wave at its resting heights (specimens, and reduced motion).
     pub wave_frozen: bool,
     pub on_action: ActionSink,
+    /// What is typed in the command bar. Empty again after Return.
+    pub bar: TextEdit,
+    /// When the last Esc closed the bar, for the double-Esc stop.
+    pub esc_at: Option<Instant>,
+    /// Mirrors "the bar needs the keyboard" for the thread that hands the keys back.
+    pub keys_flag: Option<Arc<std::sync::atomic::AtomicBool>>,
     /// A fixed canvas colour for specimens and headless renders; `None` over the real desktop.
     pub backdrop: Option<Color>,
 }
@@ -45,6 +59,9 @@ impl OverlayState {
             wave_t: 0.0,
             wave_frozen: false,
             on_action,
+            bar: TextEdit::default(),
+            esc_at: None,
+            keys_flag: None,
             backdrop: None,
         }
     }
@@ -150,7 +167,8 @@ fn transcript(pieces: &[Piece]) -> El {
             strikes.push((a, s.len(), Some(white(0.45))));
         }
     }
-    let mut t = text(s).font(T_BODY).color(fg()).truncate().shrink().spans(spans);
+    // The newest words are the ones that matter: when the line is too long the head is cut, not the tail.
+    let mut t = text(s).font(T_BODY).color(fg()).truncate_head().shrink().spans(spans);
     if !strikes.is_empty() {
         t = t.strikes(strikes);
     }
@@ -180,8 +198,15 @@ fn seconds_left(d: Duration) -> u64 {
     d.as_secs() + u64::from(d.subsec_nanos() > 0)
 }
 
-/// "Email to Priya" goes ahead as "Sending"; the controller only gives a sentence.
-pub fn head_verb(title: &str) -> &'static str {
+/// What a held action is doing as it goes ahead. The staged notice carries the risk; when a host
+/// sent none, fall back to the first word of the summary ("Email to Priya" goes ahead as "Sending").
+pub fn head_verb(risk: Risk, title: &str) -> &'static str {
+    match risk {
+        Risk::Send => return "Sending",
+        Risk::Delete => return "Deleting",
+        Risk::Pay => return "Paying",
+        Risk::None => {}
+    }
     match title.split_whitespace().next().unwrap_or("").to_lowercase().as_str() {
         "email" | "send" | "message" | "reply" | "forward" => "Sending",
         "delete" | "remove" | "trash" => "Deleting",
@@ -198,7 +223,9 @@ fn face(state: &OverlayState, cx: &Cx<OverlayState>) -> Option<(&'static str, El
         Island::Hidden => return None,
         Island::Listening { transcript: tr } => (
             "listening",
+            // Capped at the wide width so a long sentence is cut at its head, not the island grown off-screen.
             surface(R_COMPACT, solid)
+                .max_w(WIDE_W)
                 .child(compact_row().child(wave(state.wave_t, still || state.wave_frozen)).child(transcript(tr.pieces()))),
         ),
         Island::Acting { title, step, of } => {
@@ -217,7 +244,7 @@ fn face(state: &OverlayState, cx: &Cx<OverlayState>) -> Option<(&'static str, El
                 ),
             )
         }
-        Island::Waiting { title, detail, initials, remaining, .. } => {
+        Island::Waiting { title, detail, initials, risk, remaining, .. } => {
             let a = actions.clone();
             let b = actions.clone();
             let head = row()
@@ -226,7 +253,7 @@ fn face(state: &OverlayState, cx: &Cx<OverlayState>) -> Option<(&'static str, El
                 .gap(8.0)
                 .center_y()
                 .child(dot(amber(), 0.2))
-                .child(label(format!("{} in {} s", head_verb(title), seconds_left(*remaining)), T_HEAD, amber()))
+                .child(label(format!("{} in {} s", head_verb(*risk, title), seconds_left(*remaining)), T_HEAD, amber()))
                 .child(el().grow(1.0))
                 .child(label("say \u{201c}no\u{201d} to stop", T_HEAD_R, fg3()));
             let avatar = row().size(36.0, 36.0).radius(18.0).fill(hex(0xd6c8ff)).center().child(label(initials.clone(), T_AVATAR, ink()));
@@ -266,6 +293,15 @@ fn face(state: &OverlayState, cx: &Cx<OverlayState>) -> Option<(&'static str, El
             );
             ("done", surface(R_COMPACT, solid).child(r))
         }
+        Island::Note { text, ok } => (
+            "note",
+            surface(R_COMPACT, solid).child(
+                compact_row()
+                    .child(if *ok { icon(&CHECK, 16.0) } else { dot(amber(), 0.2) })
+                    .child(text_label(text.clone(), T_TITLE, fg()).truncate().shrink()),
+            ),
+        ),
+        Island::Bar { closing } => ("bar", bar(state, *closing, solid)),
         Island::Paused => {
             let a = actions.clone();
             (
@@ -279,10 +315,74 @@ fn face(state: &OverlayState, cx: &Cx<OverlayState>) -> Option<(&'static str, El
                             .hit()
                             .on_press(move |_: &mut OverlayState| a(Action::Resume))
                             .child(label("Resume", T_SMALL, fg3()))
-                            .child(kbd("\u{2325} Space", false)),
+                            .child(kbd("\u{2303} Space", false)),
                     ),
                 ),
             )
+        }
+    })
+}
+
+/// A fresh command-bar field holding `text`, caret at the end.
+pub fn bar_edit(text: &str, focused: bool) -> TextEdit {
+    let mut e = TextEdit::default();
+    e.text = text.to_owned();
+    e.anchor = text.len();
+    e.focus = text.len();
+    e.focused = focused;
+    e
+}
+
+fn text_label(s: impl Into<String>, style: rune::TextStyle, c: Color) -> El {
+    text(s.into()).font(style).color(c)
+}
+
+static PROMPT: Icon = Icon {
+    name: "osd-prompt",
+    view: 16.0,
+    body: r##"<path d="M5.5 3.5L10 8l-4.5 4.5" fill="none" stroke="#a1a1a1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>"##,
+};
+
+/// The typed command bar: the island's own surface with a one-line Geist field. Return sends the
+/// text as a final transcript; Esc closes it and a second Esc inside [`crate::model::ESC_WINDOW`]
+/// stops the run.
+fn bar(state: &OverlayState, closing: bool, solid: bool) -> El {
+    let body = if closing {
+        row().h(ROW_H + 8.0).px(16.0).gap(10.0).center_y().child(dot(amber(), 0.2)).child(label("Esc again to stop the run", T_TITLE, fg()))
+    } else {
+        let field = text_input(&state.bar, T_BODY)
+            .key("bar-input")
+            .single_line()
+            .color(fg())
+            .placeholder("Tell it what to do", fg3())
+            .grow(1.0)
+            .min_w(0.0)
+            .on_edit(|s: &mut OverlayState| &mut s.bar)
+            .on_submit(|s: &mut OverlayState, _| {
+                let line = s.bar.text.trim().to_owned();
+                if line.is_empty() {
+                    return;
+                }
+                s.bar = TextEdit::default();
+                s.esc_at = None;
+                s.model.close_bar();
+                (s.on_action)(Action::Submit(line));
+            });
+        let hint = if state.bar.text.trim().is_empty() { kbd("esc", false) } else { kbd("\u{21b5}", false) };
+        row().h(ROW_H + 8.0).px(16.0).gap(10.0).center_y().child(icon(&PROMPT, 16.0)).child(field).child(hint)
+    };
+    surface(R_WIDE, solid).w(WIDE_W).child(body).on_escape(|s: &mut OverlayState, _| {
+        let now = Instant::now();
+        if s.esc_at.is_some_and(|t| now.saturating_duration_since(t) < crate::model::ESC_WINDOW) {
+            s.esc_at = None;
+            s.bar = TextEdit::default();
+            s.model.close_bar();
+            (s.on_action)(Action::StopRun);
+        } else {
+            s.esc_at = Some(now);
+            s.bar = TextEdit::default();
+            s.model.begin_close_bar(now);
+            (s.on_action)(Action::CloseBar);
         }
     })
 }

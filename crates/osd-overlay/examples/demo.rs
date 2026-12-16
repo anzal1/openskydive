@@ -78,6 +78,7 @@ fn script(host: OverlayHost) {
                 generation: Gen(1),
                 summary: "Email to Priya Sharma\nDemo works \u{b7} The demo works end to end. We ship\u{2026}".into(),
                 countdown_ms: 3000,
+                risk: Risk::Send,
             },
         );
         sleep(ms(3200));

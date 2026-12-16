@@ -11,10 +11,13 @@ pub enum AppCommand {
     Type(String),
     /// Island Stop / Esc: the same as saying "stop".
     Stop,
-    /// Island Confirm / Return.
+    /// Island Confirm / Return: skip the countdown of a staged action.
     Confirm,
+    /// Island Undo: put the last action back, if it is still as the agent left it.
     Undo,
     Resume,
+    /// The command bar closed on its first Esc. Nothing to do: the overlay hands the keyboard back.
+    BarClosed,
     Quit,
 }
 
@@ -26,6 +29,9 @@ impl AppCommand {
             SendNow => AppCommand::Confirm,
             Undo => AppCommand::Undo,
             Resume => AppCommand::Resume,
+            Submit(text) => AppCommand::Type(text),
+            CloseBar => AppCommand::BarClosed,
+            StopRun => AppCommand::Stop,
         }
     }
 }
@@ -72,6 +78,13 @@ mod tests {
         assert_eq!(AppCommand::from_island(Action::SendNow), AppCommand::Confirm);
         assert_eq!(AppCommand::from_island(Action::Undo), AppCommand::Undo);
         assert_eq!(AppCommand::from_island(Action::Resume), AppCommand::Resume);
+    }
+
+    #[test]
+    fn the_command_bar_maps_to_app_commands() {
+        assert_eq!(AppCommand::from_island(Action::Submit("open notes".into())), AppCommand::Type("open notes".into()));
+        assert_eq!(AppCommand::from_island(Action::CloseBar), AppCommand::BarClosed);
+        assert_eq!(AppCommand::from_island(Action::StopRun), AppCommand::Stop);
     }
 
     struct Canned(Vec<Speech>);

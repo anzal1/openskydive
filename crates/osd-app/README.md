@@ -22,7 +22,7 @@ model = "haiku"
 # api_key_env = "OPENAI_API_KEY"   # the NAME of the variable; keys are never read from a file
 
 [input]
-hotkey = "ctrl+alt+space"
+hotkey = "ctrl+space"
 
 [policy]
 stage_countdown_ms = 2000
@@ -39,15 +39,32 @@ Unknown keys are errors, so a typo cannot silently fall back to a default, and `
 - **Brain.** `claude-cli` opens the `claude` session at launch and warms it before the first command is accepted (`Controller::start` runs `Session::warm_up`), so the 4 s cold turn is paid at startup, not on the user's first command. `openai-compatible` uses `osd-brain`'s OpenAI adapter with the key read from the named environment variable.
 - **Host.** Everything is coded against `osd_protocol::Host`. `--fake-host` uses `osd_core::testing::FakeHost` with a small scripted desktop. The real host plugs in at one function, `real_host()` in `src/main.rs`, behind the cargo feature `mac` (off by default), which pulls in `osd_host_mac::MacHost`.
 - **Observed host.** `ObservedHost` wraps any host and tells the overlay and the timeline about every notice and action. No host needs to know either exists.
-- **Overlay.** Controller reports and notices drive the `osd-overlay` view-model (island states, target ring). The island's Stop and Resume buttons route back as controller input.
+- **Overlay.** Controller reports and notices drive the `osd-overlay` view-model (island states, target ring). The island's Stop, Resume, Confirm and Undo buttons and the command bar route back as controller input.
 - **Voice.** `input::VoiceInput` is the seam for the voice lane: a source of partial and final transcripts. `NoVoice` is the placeholder. Nothing is downloaded.
 
 ## Hotkey: why `global-hotkey`
 
 `global-hotkey` 0.11 (tauri-apps, MIT/Apache-2.0): maintained, registers system-wide on macOS (Carbon), Windows and X11, parses `ctrl+alt+space` style strings, no account or key. Rune's own `Shortcut` API was the other candidate, but it only fires inside a Rune window and the overlay is click-through by design. Wayland has no global shortcut grab, so the hotkey is unavailable there and the app says so and continues.
 
+## Typed command bar
+
+The hotkey (default `ctrl+space`) opens a one-line field on the island: Geist, the dark surface, the 180 ms enter. It is the overlay's own `text_input`, on a `KeyPolicy::OnDemand` panel, so the app you were in stays active and the keyboard is handed back the moment the bar closes.
+
+- Return sends the text to the controller as a final transcript.
+- Esc closes it. The island then says "Esc again to stop the run" for 800 ms; a second Esc in that window stops the run.
+- `--stdin` is the headless version: no window and no hotkey, one command per line on stdin.
+
+Renders: `docs/design/rune/bar-empty.png`, `bar-typed.png`, `bar-closing.png` (`scripts/render-overlay.sh`).
+
+## Confirm, Undo, step total
+
+- **Confirm** (island button) calls `Controller::confirm`, which ends a staged countdown early; the same pre-fire check still runs.
+- **Undo** (island button) calls `Controller::undo`. The controller journals typing (old value kept, new value read back) and scrolling. Undo puts a typed value back only if the field is still the same element holding exactly what the agent left; otherwise it refuses and says why, and the island shows the reason. Clicks, keys and `open` have effects the controller cannot see, so they are never offered for undo. Scroll position cannot be read, so scroll undo is a plain scroll back.
+- **Step total**: a brain may write `plan 3` as its first line. The island then reads "2 of 3" and the headless timeline prints `[step 2 of 3]`. Without it the island says "step 2".
+- **Risk**: staged notices carry the risk (`send`, `delete`, `pay`), and the island's head line uses it ("Sending in 3 s").
+
 ## Known gaps
 
-- **Typed command bar.** `osd-overlay` has no text field yet. Until it grows one (a `KeyPolicy::OnDemand` overlay with Rune's `text_input`), the bar is a line on stdin: the hotkey is registered and logs, and typed lines go to the controller as a final transcript.
-- **Confirm and Undo.** `osd-core` has no `confirm()` to skip a countdown (a staged action already fires when it ends) and no undo journal, so those two buttons are logged and do nothing else.
-- **Real host.** `real_host()` assumes `osd_host_mac::MacHost::new()`; adjust when that crate lands.
+- **Real-window check.** The bar, Esc and double Esc are covered by view-model tests and headless renders; nobody has driven them in a live overlay window yet.
+- **Voice.** `NoVoice` is still the placeholder for the speech lane.
+- **Real host.** `real_host()` plugs `osd_host_mac::MacHost::new()` in behind `--features mac`.

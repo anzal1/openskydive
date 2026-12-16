@@ -55,7 +55,7 @@ const SAFE_CLICK_ROLES: [&str; 4] = ["dock_item", "tab", "app", "link"];
 
 /// The built-in rules:
 /// - secure and disabled targets are held;
-/// - speculation allows only `open`, typing into an editable field, and clicking navigation roles;
+/// - speculation allows only `open`, scrolling, typing into an editable field, and clicking navigation roles;
 /// - anything with a `send`, `delete` or `pay` risk is staged (and never speculated).
 pub struct DefaultPolicy;
 
@@ -72,7 +72,7 @@ impl Policy for DefaultPolicy {
         }
         if req.mode == Mode::Speculative {
             let safe = match (req.command, req.target) {
-                (Command::Open { .. } | Command::Done, _) => true,
+                (Command::Open { .. } | Command::Done | Command::Scroll { .. }, _) => true,
                 (Command::Type { .. }, Some(t)) => t.flags.editable,
                 (Command::Click { .. }, Some(t)) => t.risk == Risk::None && SAFE_CLICK_ROLES.contains(&t.role.as_str()),
                 _ => false,

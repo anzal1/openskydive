@@ -200,3 +200,120 @@ async fn reflexes_run_locally_without_asking_the_brain() {
     assert_eq!(host.completed(), vec![click("e3")]);
     assert!(brain.turns().is_empty(), "a reflex must not call the model");
 }
+
+fn notes() -> Scene {
+    let mut body = el("e2", "textarea", "Note body", "Notes");
+    body.flags.editable = true;
+    body.value = Some("old text".into());
+    Scene { revision: 1, elements: vec![body] }
+}
+
+fn scroll(dx: i32, dy: i32) -> Command {
+    Command::Scroll { target: None, dx, dy }
+}
+
+#[tokio::test(start_paused = true)]
+async fn scroll_line_reaches_the_host_and_is_allowed_while_speculating() {
+    let brain = FakeBrain::new(vec![Reply::new().line(0, "scroll down 5"), Reply::new().line(0, "scroll down 5")]);
+    let host = FakeHost::new(notes());
+    let ctl = Controller::start(host.clone(), &brain, cfg()).await.unwrap();
+    ctl.handle(partial("scroll down a bit please")).await;
+    sleep(MS(600)).await;
+    assert_eq!(host.completed(), vec![scroll(0, 5)], "scrolling is reversible navigation and may start on partial speech");
+}
+
+#[tokio::test(start_paused = true)]
+async fn plan_line_gives_the_step_total_to_reports_and_the_host() {
+    let brain = FakeBrain::new(vec![Reply::new().line(0, "plan 3").line(0, r#"type #e2 "hi""#).line(0, "done")]);
+    let host = FakeHost::new(notes());
+    let ctl = Controller::start(host.clone(), &brain, cfg()).await.unwrap();
+    let mut rx = ctl.subscribe();
+    ctl.handle(fin("write hi")).await;
+    ctl.settle().await;
+    assert!(drain(&mut rx).contains(&ReportKind::Plan { total: 3 }));
+    assert!(host.notices().iter().any(|n| matches!(n, Notice::Plan { total: 3, .. })));
+}
+
+#[tokio::test(start_paused = true)]
+async fn staged_notice_carries_the_risk() {
+    let host = send_scenario(true).await;
+    assert!(host.notices().iter().any(|n| matches!(n, Notice::Staged { risk: Risk::Send, .. })));
+}
+
+#[tokio::test(start_paused = true)]
+async fn confirm_fires_a_staged_action_before_its_countdown_ends() {
+    let brain = FakeBrain::new(vec![Reply::new().line(0, "click #e2")]);
+    let host = FakeHost::new(compose());
+    let ctl = Controller::start(host.clone(), &brain, cfg()).await.unwrap();
+    let mut rx = ctl.subscribe();
+    assert!(!ctl.confirm(), "nothing staged yet: confirm does nothing");
+    ctl.handle(fin("send it")).await;
+    sleep(MS(500)).await; // staged, 1.5 s of the 2 s countdown still to run
+    assert!(host.completed().is_empty());
+    assert!(ctl.confirm());
+    sleep(MS(50)).await;
+    assert_eq!(host.completed(), vec![click("e2")], "confirm must not wait out the countdown");
+    assert!(drain(&mut rx).contains(&ReportKind::Confirmed));
+    assert!(!ctl.confirm(), "a second confirm has nothing to confirm");
+}
+
+#[tokio::test(start_paused = true)]
+async fn undo_puts_the_old_value_back_when_the_field_is_unchanged() {
+    let brain = FakeBrain::new(vec![Reply::new().line(0, r#"type #e2 "hello""#)]);
+    let host = FakeHost::new(notes());
+    let ctl = Controller::start(host.clone(), &brain, cfg()).await.unwrap();
+    let mut rx = ctl.subscribe();
+    ctl.handle(fin("write hello")).await;
+    ctl.settle().await;
+    assert_eq!(ctl.undoable(), 1);
+    assert!(ctl.undo().await);
+    assert_eq!(host.completed(), vec![type_("e2", "hello"), type_("e2", "old text")]);
+    assert!(drain(&mut rx).iter().any(|k| matches!(k, ReportKind::Undone { command } if *command == type_("e2", "hello"))));
+    assert!(!ctl.undo().await, "the journal is empty now");
+}
+
+#[tokio::test(start_paused = true)]
+async fn undo_refuses_when_someone_changed_the_field_since() {
+    let brain = FakeBrain::new(vec![Reply::new().line(0, r#"type #e2 "hello""#)]);
+    let host = FakeHost::new(notes());
+    let ctl = Controller::start(host.clone(), &brain, cfg()).await.unwrap();
+    let mut rx = ctl.subscribe();
+    ctl.handle(fin("write hello")).await;
+    ctl.settle().await;
+    // the user kept typing after the agent
+    let mut scene = notes();
+    scene.revision = 2;
+    scene.elements[0].value = Some("hello and my own words".into());
+    host.set_scene(scene);
+
+    assert!(!ctl.undo().await);
+    assert_eq!(host.completed(), vec![type_("e2", "hello")], "nothing may be written over the user's text");
+    let why = drain(&mut rx).into_iter().find_map(|k| if let ReportKind::UndoRefused { why } = k { Some(why) } else { None });
+    assert!(why.unwrap().contains("changed since"));
+}
+
+#[tokio::test(start_paused = true)]
+async fn undo_refuses_when_the_field_is_gone_and_for_actions_with_no_inverse() {
+    let brain = FakeBrain::new(vec![Reply::new().line(0, "click #e3").line(0, r#"type #e1 "Sam""#)]);
+    let host = FakeHost::new(compose());
+    let ctl = Controller::start(host.clone(), &brain, cfg()).await.unwrap();
+    let mut rx = ctl.subscribe();
+    ctl.handle(fin("open mail and write Sam")).await;
+    ctl.settle().await;
+    assert_eq!(ctl.undoable(), 1, "a click is not journalled, the typing is");
+    host.set_scene(Scene { revision: 2, elements: vec![el("e3", "dock_item", "Mail", "Dock")] });
+    assert!(!ctl.undo().await);
+    let why = drain(&mut rx).into_iter().find_map(|k| if let ReportKind::UndoRefused { why } = k { Some(why) } else { None });
+    assert!(why.unwrap().contains("no longer on screen"));
+}
+
+#[tokio::test(start_paused = true)]
+async fn undo_of_a_scroll_scrolls_back() {
+    let brain = FakeBrain::new(vec![Reply::new().line(0, "scroll down 4")]);
+    let host = FakeHost::new(notes());
+    let ctl = Controller::start(host.clone(), &brain, cfg()).await.unwrap();
+    ctl.handle(fin("scroll down")).await;
+    ctl.settle().await;
+    assert!(ctl.undo().await);
+    assert_eq!(host.completed(), vec![scroll(0, 4), scroll(0, -4)]);
+}

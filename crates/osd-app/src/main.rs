@@ -22,6 +22,9 @@ struct Args {
     /// Run one command with no window, print the event timeline, and exit.
     #[arg(long, value_name = "TEXT")]
     script: Option<String>,
+    /// No overlay: read one command per line from stdin and run it (a terminal, a headless box).
+    #[arg(long)]
+    stdin: bool,
     /// Config file. Default: ~/.config/openskydive/config.toml (written when missing).
     #[arg(long, value_name = "PATH")]
     config: Option<PathBuf>,
@@ -137,6 +140,21 @@ fn real_main() -> Result<(), AppError> {
         return Ok(());
     }
 
+    if args.stdin {
+        // Headless interactive: no window, no hotkey. Each line is a final transcript.
+        let (tx, rx) = mpsc::unbounded_channel::<AppCommand>();
+        std::thread::spawn(move || {
+            for line in std::io::stdin().lock().lines().map_while(Result::ok) {
+                if tx.send(AppCommand::Type(line)).is_err() {
+                    break;
+                }
+            }
+            let _ = tx.send(AppCommand::Quit);
+        });
+        rt.block_on(async { with_host!(host, h => with_brain!(&brain, b => drive(h, b, controller_cfg, None, rx).await)) })?;
+        return Ok(());
+    }
+
     // Windowed: the overlay owns the main thread; the controller runs on its own runtime.
     let (tx, rx) = mpsc::unbounded_channel::<AppCommand>();
     let on_action = {
@@ -152,15 +170,6 @@ fn real_main() -> Result<(), AppError> {
             Ok(manager) => std::mem::forget(manager), // lives as long as the process
             Err(e) => eprintln!("osd-app: {e} (continuing without a hotkey)"),
         }
-        // Until the overlay grows a text field, the command bar is a line on stdin.
-        let stdin_tx = tx.clone();
-        std::thread::spawn(move || {
-            for line in std::io::stdin().lock().lines().map_while(Result::ok) {
-                if stdin_tx.send(AppCommand::Type(line)).is_err() {
-                    break;
-                }
-            }
-        });
         std::thread::spawn(move || {
             let result = rt
                 .block_on(async { with_host!(host, h => with_brain!(&brain, b => drive(h, b, controller_cfg, Some(overlay), rx).await)) });

@@ -8,7 +8,7 @@ use serde::Deserialize;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-pub const DEFAULT_HOTKEY: &str = "ctrl+alt+space";
+pub const DEFAULT_HOTKEY: &str = "ctrl+space";
 
 /// Written when the file is missing. Every value shown is the built-in default.
 pub const DEFAULT_CONFIG: &str = r#"# openskydive config. Delete any line to get its default.
@@ -25,7 +25,7 @@ model = "haiku"
 
 [input]
 # Opens the typed command bar. Format: modifiers joined by +, then a key.
-hotkey = "ctrl+alt+space"
+hotkey = "ctrl+space"
 
 [policy]
 # Risky actions (send, delete, pay) show this countdown before they fire. You can still cancel.

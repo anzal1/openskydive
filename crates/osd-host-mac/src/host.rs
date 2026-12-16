@@ -116,6 +116,7 @@ impl MacHost {
             },
             Command::Key { combo } => act::key(combo),
             Command::Open { app } => act::open(app),
+            Command::Scroll { target, dx, dy } => act::scroll(snap.as_deref(), target.as_ref(), *dx, *dy),
             Command::Done => ActionResult::ok(osd_protocol::Effect::None),
         };
         if result.ok && result.effect != osd_protocol::Effect::None {
@@ -127,7 +128,7 @@ impl MacHost {
     }
 
     /// Scroll `target` (or the window, when `None`) by `dy` lines down and `dx` lines right.
-    /// Not a protocol command yet, so it lives here for hosts and apps that want it.
+    /// `Host::act` does the same for `Command::Scroll`; this is the direct async form.
     pub async fn scroll(&self, target: Option<ElementRef>, dx: i32, dy: i32) -> Result<ActionResult, HostError> {
         let me = self.clone();
         tokio::task::spawn_blocking(move || act::scroll(me.snapshot().as_deref(), target.as_ref(), dx, dy))

@@ -13,6 +13,16 @@ pub enum Command {
     Key { combo: String },
     /// Open an application by name.
     Open { app: String },
+    /// Scroll `target` (the front window when `None`): `dy` lines down (negative is up), `dx`
+    /// lines right (negative is left).
+    Scroll {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        target: Option<ElementRef>,
+        #[serde(default)]
+        dx: i32,
+        #[serde(default)]
+        dy: i32,
+    },
     /// The plan is finished.
     Done,
 }
@@ -25,6 +35,18 @@ impl Command {
             Command::Type { target, text } => format!("type {target} {}", crate::quote(text)),
             Command::Key { combo } => format!("key {combo}"),
             Command::Open { app } => format!("open {app}"),
+            Command::Scroll { target, dx, dy } => {
+                let (dir, n) = match (*dx, *dy) {
+                    (0, dy) if dy >= 0 => ("down", dy),
+                    (0, dy) => ("up", -dy),
+                    (dx, _) if dx > 0 => ("right", dx),
+                    (dx, _) => ("left", -dx),
+                };
+                match target {
+                    Some(t) => format!("scroll {t} {dir} {n}"),
+                    None => format!("scroll {dir} {n}"),
+                }
+            }
             Command::Done => "done".to_owned(),
         }
     }
@@ -32,6 +54,7 @@ impl Command {
     pub fn target(&self) -> Option<&ElementRef> {
         match self {
             Command::Click { target } | Command::Type { target, .. } => Some(target),
+            Command::Scroll { target, .. } => target.as_ref(),
             _ => None,
         }
     }

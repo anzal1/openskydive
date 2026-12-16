@@ -12,5 +12,5 @@ pub mod theme;
 pub mod view;
 
 pub use host::{OverlayHost, run};
-pub use model::{Island, OverlayModel, Piece, Ring, RingTone, Transcript};
+pub use model::{ESC_WINDOW, Island, OverlayModel, Piece, Ring, RingTone, Transcript};
 pub use view::{Action, OverlayState};

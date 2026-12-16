@@ -33,8 +33,12 @@ fn describe_report(kind: &ReportKind) -> (&'static str, String) {
         ReportKind::Fired { command, effect } => ("fired", format!("{} -> {effect:?}", command.to_line())),
         ReportKind::Skipped { command, why } => ("skipped", format!("{}: {why}", command.to_line())),
         ReportKind::Held { command, reason } => ("held", format!("{}: {reason}", command.to_line())),
-        ReportKind::Staged { summary } => ("staged", summary.replace('\n', " | ")),
+        ReportKind::Staged { summary, risk } => ("staged", format!("{} [{}]", summary.replace('\n', " | "), risk.as_str())),
+        ReportKind::Confirmed => ("confirm", "countdown skipped, going ahead now".into()),
         ReportKind::Unstaged => ("unstaged", String::new()),
+        ReportKind::Plan { total } => ("plan", format!("{total} steps")),
+        ReportKind::Undone { command } => ("undo", format!("put back {}", command.to_line())),
+        ReportKind::UndoRefused { why } => ("undo", format!("refused: {why}")),
         ReportKind::Takeover { elapsed } => ("takeover", format!("agent stopped in {}", secs(*elapsed))),
         ReportKind::Stopped => ("stopped", "user said stop".into()),
         ReportKind::Reflex { phrase, elapsed } => ("reflex", format!("\"{phrase}\" in {}", secs(*elapsed))),
@@ -56,7 +60,10 @@ fn describe_report(kind: &ReportKind) -> (&'static str, String) {
 fn describe_notice(n: &Notice) -> String {
     match n {
         Notice::Intent { target, .. } => format!("intent: outline {target}"),
-        Notice::Staged { summary, countdown_ms, .. } => format!("staged: {} ({countdown_ms} ms)", summary.replace('\n', " | ")),
+        Notice::Staged { summary, countdown_ms, risk, .. } => {
+            format!("staged: {} [{}] ({countdown_ms} ms)", summary.replace('\n', " | "), risk.as_str())
+        }
+        Notice::Plan { total, .. } => format!("plan: {total} steps"),
         Notice::Unstaged { .. } => "unstaged".into(),
         Notice::Paused { .. } => "paused: user took over".into(),
     }
@@ -102,15 +109,16 @@ pub async fn run_headless<H: Host, B: Brain>(host: H, brain: &B, cfg: osd_core::
     let collector = {
         let tl = timeline.clone();
         tokio::spawn(async move {
+            let mut steps = Steps::default();
             loop {
                 tokio::select! {
                     r = reports.recv() => match r {
-                        Ok(r) => log_report(&tl, &r),
+                        Ok(r) => log_report(&tl, &mut steps, &r),
                         Err(broadcast::error::RecvError::Lagged(n)) => tl.push("error", format!("{n} reports dropped")),
                         Err(broadcast::error::RecvError::Closed) => break,
                     },
                     _ = &mut stop_rx => {
-                        while let Ok(r) = reports.try_recv() { log_report(&tl, &r); }
+                        while let Ok(r) = reports.try_recv() { log_report(&tl, &mut steps, &r); }
                         break;
                     }
                 }
@@ -130,9 +138,35 @@ pub async fn run_headless<H: Host, B: Brain>(host: H, brain: &B, cfg: osd_core::
     Ok(Outcome { warm, entries, actions })
 }
 
-fn log_report(tl: &Timeline, r: &Report) {
+/// Counts fired actions against the brain's plan length, so the timeline reads "step 2 of 3" the
+/// way the island does.
+#[derive(Default)]
+struct Steps {
+    total: Option<u32>,
+    fired: u32,
+}
+
+impl Steps {
+    fn suffix(&mut self, kind: &ReportKind) -> String {
+        match kind {
+            ReportKind::Plan { total } => self.total = Some(*total),
+            ReportKind::Fired { command, .. } if *command != Command::Done => {
+                self.fired += 1;
+                return match self.total {
+                    Some(t) => format!("  [step {} of {t}]", self.fired.min(t)),
+                    None => format!("  [step {}]", self.fired),
+                };
+            }
+            _ => {}
+        }
+        String::new()
+    }
+}
+
+fn log_report(tl: &Timeline, steps: &mut Steps, r: &Report) {
     let (lane, text) = describe_report(&r.kind);
-    tl.push(lane, format!("{} {text}", r.generation).trim_end().to_owned());
+    let suffix = steps.suffix(&r.kind);
+    tl.push(lane, format!("{} {text}{suffix}", r.generation).trim_end().to_owned());
 }
 
 /// Run until `cmds` closes or says `Quit`: typed lines and island buttons go to the controller,
@@ -196,12 +230,23 @@ pub async fn drive<H: Host, B: Brain>(
                     ov.apply(|m| m.resume());
                 }
             }
-            // A staged action already goes ahead when its countdown ends. Skipping the countdown
-            // needs a Controller::confirm in osd-core.
-            AppCommand::Confirm => eprintln!("confirm: the countdown will fire the action (no skip in the controller yet)"),
-            // The controller keeps no undo journal yet.
-            AppCommand::Undo => eprintln!("undo: the controller has no undo journal yet"),
-            AppCommand::OpenBar => eprintln!("command bar: type your command and press Return"),
+            AppCommand::Confirm => {
+                if !controller.confirm() {
+                    eprintln!("confirm: nothing is waiting for a yes");
+                }
+            }
+            AppCommand::Undo => {
+                // The controller reports what it did, or why it would not; the overlay shows it.
+                let controller = controller.clone();
+                tokio::spawn(async move {
+                    controller.undo().await;
+                });
+            }
+            AppCommand::OpenBar => match &overlay {
+                Some(ov) => ov.open_bar(),
+                None => eprintln!("command bar: no overlay here, type a command and press Return"),
+            },
+            AppCommand::BarClosed => {}
             AppCommand::Quit => break,
         }
     }
@@ -214,5 +259,66 @@ pub fn speech_to_command(s: Speech) -> Option<AppCommand> {
     match s {
         Speech::Final(t) => Some(AppCommand::Type(t)),
         Speech::Partial(_) => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use osd_brain::{FakeBrain, Reply};
+    use osd_core::testing::FakeHost;
+    use osd_protocol::{Bounds, Element, ElementRef, Flags, Risk, Scene};
+
+    fn el(id: &str, role: &str, name: &str) -> Element {
+        Element {
+            id: ElementRef::new(id),
+            role: role.into(),
+            name: name.into(),
+            value: None,
+            app: "Notes".into(),
+            bounds: Bounds::default(),
+            flags: Flags::default(),
+            risk: Risk::None,
+        }
+    }
+
+    fn desk() -> Scene {
+        let mut body = el("e1", "textarea", "Note body");
+        body.flags.editable = true;
+        body.value = Some("old".into());
+        let mut send = el("e2", "button", "Share");
+        send.risk = Risk::Send;
+        Scene { revision: 1, elements: vec![body, send] }
+    }
+
+    /// The island's Confirm skips the countdown and its Undo puts the typed text back.
+    #[tokio::test(start_paused = true)]
+    async fn confirm_and_undo_reach_the_controller() {
+        let brain = FakeBrain::new(vec![Reply::new().line(0, r#"type #e1 "new""#).line(0, "click #e2")]);
+        let host = FakeHost::new(desk());
+        let cfg = osd_core::Config {
+            stage_countdown: Duration::from_secs(60),
+            intent_dwell: Duration::ZERO,
+            spec_debounce: Duration::from_millis(250),
+            ..osd_core::Config::default()
+        };
+        let (tx, rx) = mpsc::unbounded_channel();
+        let run = {
+            let host = host.clone();
+            tokio::spawn(async move { drive(host, &brain, cfg, None, rx).await })
+        };
+        let pause = |ms| tokio::time::sleep(Duration::from_millis(ms));
+        tx.send(AppCommand::Type("write new and share".into())).unwrap();
+        pause(500).await;
+        assert_eq!(host.completed().len(), 1, "typed, and the share is staged for 60 s");
+        tx.send(AppCommand::Confirm).unwrap();
+        pause(100).await;
+        assert_eq!(host.completed().len(), 2, "confirm must not wait out the countdown");
+        tx.send(AppCommand::Undo).unwrap();
+        pause(100).await;
+        let done: Vec<String> = host.completed().iter().map(Command::to_line).collect();
+        assert_eq!(done, [r#"type #e1 "new""#, "click #e2", r#"type #e1 "old""#]);
+        tx.send(AppCommand::Quit).unwrap();
+        run.await.unwrap().unwrap();
     }
 }

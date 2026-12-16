@@ -8,12 +8,15 @@
 //! - [`Report`]: what the controller did (`Fired` is progress, a fired `Done` finishes the plan).
 
 use osd_core::{Report, ReportKind};
-use osd_protocol::{Bounds, Command, Element, ElementRef, Event, Notice, Scene};
+use osd_protocol::{Bounds, Command, Element, ElementRef, Event, Notice, Risk, Scene};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 /// How long the Done island stays up before the overlay goes quiet.
 pub const DONE_HOLD: Duration = Duration::from_secs(4);
+
+/// After the first Esc closes the command bar, a second Esc inside this window stops the run.
+pub const ESC_WINDOW: Duration = Duration::from_millis(800);
 
 /// One run of the transcript. A correction strikes the words it replaces and keeps them in place.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -110,6 +113,8 @@ pub enum Island {
         title: String,
         detail: Option<String>,
         initials: String,
+        /// What the held action does; picks the verb ("Sending", "Deleting", "Paying").
+        risk: Risk,
         total: Duration,
         remaining: Duration,
     },
@@ -118,6 +123,16 @@ pub enum Island {
         elapsed: Option<Duration>,
     },
     Paused,
+    /// The typed command bar. The text lives in the view's state, next to its caret.
+    /// `closing` is the short window after the first Esc, when a second Esc stops the run.
+    Bar {
+        closing: bool,
+    },
+    /// A one-line result that goes quiet by itself: an undo, or why one was refused.
+    Note {
+        text: String,
+        ok: bool,
+    },
 }
 
 impl Island {
@@ -164,6 +179,8 @@ pub struct OverlayModel {
     done_at: Option<Instant>,
     staged_at: Option<Instant>,
     transcript: Transcript,
+    plan_total: Option<u32>,
+    bar_closing_at: Option<Instant>,
 }
 
 fn verb(command: &Command) -> String {
@@ -172,6 +189,7 @@ fn verb(command: &Command) -> String {
         Command::Type { .. } => "Writing".to_owned(),
         Command::Key { combo } => format!("Pressing {combo}"),
         Command::Open { app } => format!("Opening {app}"),
+        Command::Scroll { .. } => "Scrolling".to_owned(),
         Command::Done => "Finishing".to_owned(),
     }
 }
@@ -206,6 +224,7 @@ impl OverlayModel {
                 if !matches!(self.island, Some(Island::Listening { .. })) {
                     self.transcript = Transcript::default();
                     self.fired = 0;
+                    self.plan_total = None;
                     self.ring = None;
                     self.started = Some(now);
                 }
@@ -213,6 +232,14 @@ impl OverlayModel {
                 self.island = Some(Island::Listening { transcript: self.transcript.clone() });
             }
             Event::SpeechFinal { text, .. } => {
+                if !matches!(self.island, Some(Island::Listening { .. })) {
+                    // typed text arrives as a final with no partials before it
+                    self.transcript = Transcript::default();
+                    self.fired = 0;
+                    self.plan_total = None;
+                    self.ring = None;
+                    self.started = Some(now);
+                }
                 self.transcript.revise(text);
                 self.transcript.settle();
                 self.island = Some(Island::Listening { transcript: self.transcript.clone() });
@@ -235,7 +262,8 @@ impl OverlayModel {
                 }
                 self.last_title = Some(title);
             }
-            Notice::Staged { summary, countdown_ms, .. } => {
+            Notice::Plan { total, .. } => self.plan_total = Some(*total),
+            Notice::Staged { summary, countdown_ms, risk, .. } => {
                 let (title, detail) = match summary.split_once('\n') {
                     Some((t, d)) => (t.to_owned(), Some(d.to_owned())),
                     None => (summary.clone(), None),
@@ -246,7 +274,7 @@ impl OverlayModel {
                     ring.label = "Waiting on you".to_owned();
                 }
                 let total = Duration::from_millis(*countdown_ms);
-                self.island = Some(Island::Waiting { initials: initials(&title), title, detail, total, remaining: total });
+                self.island = Some(Island::Waiting { initials: initials(&title), title, detail, risk: *risk, total, remaining: total });
             }
             Notice::Unstaged { .. } => {
                 self.staged_at = None;
@@ -266,6 +294,23 @@ impl OverlayModel {
                 let title = self.last_title.clone().map(|t| format!("Done: {t}")).unwrap_or_else(|| "Done".to_owned());
                 self.island = Some(Island::Done { title, elapsed });
                 self.done_at = Some(now);
+                self.plan_total = None;
+            }
+            ReportKind::Plan { total } => self.plan_total = Some(*total),
+            ReportKind::Undone { command } => {
+                let what = match command {
+                    Command::Type { .. } => "Put back what I typed",
+                    Command::Scroll { .. } => "Scrolled back",
+                    _ => "Undone",
+                };
+                self.note(what.to_owned(), true, now);
+            }
+            ReportKind::UndoRefused { why } => {
+                let mut why = why.clone();
+                if let Some(first) = why.get(..1) {
+                    why.replace_range(..1, &first.to_uppercase());
+                }
+                self.note(why, false, now);
             }
             ReportKind::Fired { command, .. } => {
                 self.fired += 1;
@@ -306,13 +351,48 @@ impl OverlayModel {
             Some(n) if title == "Clicking" || title == "Writing" => format!("{title} {n}"),
             _ => title,
         };
-        Island::Acting { title, step: self.fired.max(1), of: None }
+        let step = self.fired.max(1);
+        let step = self.plan_total.map_or(step, |t| step.min(t));
+        Island::Acting { title, step, of: self.plan_total }
     }
 
     fn pause(&mut self) {
         self.island = Some(Island::Paused);
         self.ring = None;
         self.staged_at = None;
+    }
+
+    fn note(&mut self, text: String, ok: bool, now: Instant) {
+        self.ring = None;
+        self.staged_at = None;
+        self.island = Some(Island::Note { text, ok });
+        self.done_at = Some(now);
+    }
+
+    /// The hotkey: show the typed command bar.
+    pub fn open_bar(&mut self) {
+        self.ring = None;
+        self.bar_closing_at = None;
+        self.island = Some(Island::Bar { closing: false });
+    }
+
+    /// First Esc: the bar goes away, but for [`ESC_WINDOW`] it says that a second Esc stops the run.
+    pub fn begin_close_bar(&mut self, now: Instant) {
+        self.bar_closing_at = Some(now);
+        self.island = Some(Island::Bar { closing: true });
+    }
+
+    /// Enter, a second Esc, or the window ran out.
+    pub fn close_bar(&mut self) {
+        self.bar_closing_at = None;
+        if matches!(self.island, Some(Island::Bar { .. })) {
+            self.island = None;
+        }
+    }
+
+    /// Whether the bar needs the keyboard (open, or inside the double-Esc window).
+    pub fn bar_active(&self) -> bool {
+        matches!(self.island, Some(Island::Bar { .. }))
     }
 
     /// The user pressed Resume, or spoke again.
@@ -330,7 +410,14 @@ impl OverlayModel {
                 *remaining = total.saturating_sub(spent);
                 true
             }
-            Some(Island::Done { .. }) => {
+            Some(Island::Bar { closing: true }) => {
+                if self.bar_closing_at.is_some_and(|c| now.saturating_duration_since(c) >= ESC_WINDOW) {
+                    self.close_bar();
+                    return true;
+                }
+                false
+            }
+            Some(Island::Done { .. } | Island::Note { .. }) => {
                 if self.done_at.is_some_and(|d| now.saturating_duration_since(d) >= DONE_HOLD) {
                     self.island = None;
                     self.done_at = None;
@@ -395,7 +482,15 @@ mod tests {
     fn staged_counts_down_then_unstaged_returns_to_acting() {
         let t0 = Instant::now();
         let mut m = OverlayModel::new();
-        m.on_notice(&Notice::Staged { generation: Gen(1), summary: "Email to Priya Sharma\nDemo works".into(), countdown_ms: 3000 }, t0);
+        m.on_notice(
+            &Notice::Staged {
+                generation: Gen(1),
+                summary: "Email to Priya Sharma\nDemo works".into(),
+                countdown_ms: 3000,
+                risk: Risk::Send,
+            },
+            t0,
+        );
         match m.island() {
             Island::Waiting { initials, detail, .. } => {
                 assert_eq!(initials, "PS");
@@ -429,7 +524,7 @@ mod tests {
         let ring = m.ring().unwrap();
         assert_eq!(ring.tone, RingTone::Acting);
         assert_eq!(ring.rect.w, 60.0);
-        m.on_notice(&Notice::Staged { generation: Gen(1), summary: "Send".into(), countdown_ms: 3000 }, t0);
+        m.on_notice(&Notice::Staged { generation: Gen(1), summary: "Send".into(), countdown_ms: 3000, risk: Risk::Send }, t0);
         assert_eq!(m.ring().unwrap().tone, RingTone::Waiting);
         assert_eq!(m.ring().unwrap().label, "Waiting on you");
     }
@@ -441,6 +536,55 @@ mod tests {
         m.on_report(&Report { generation: Gen(1), kind: ReportKind::Fired { command: Command::Done, effect: Default::default() } }, t0);
         assert!(matches!(m.island(), Island::Done { .. }));
         assert!(!m.tick(t0 + Duration::from_secs(1)));
+        assert!(m.tick(t0 + DONE_HOLD));
+        assert_eq!(m.island(), &Island::Hidden);
+    }
+
+    #[test]
+    fn the_plan_length_becomes_the_x_of_y() {
+        let t0 = Instant::now();
+        let mut m = OverlayModel::new();
+        m.on_event(&Event::SpeechFinal { utterance: 1, text: "open notes".into() }, t0);
+        m.on_report(&Report { generation: Gen(1), kind: ReportKind::Plan { total: 3 } }, t0);
+        let fired = |c| Report { generation: Gen(1), kind: ReportKind::Fired { command: c, effect: Default::default() } };
+        m.on_report(&fired(Command::Open { app: "Notes".into() }), t0);
+        m.on_report(&fired(Command::Key { combo: "cmd+n".into() }), t0);
+        assert!(matches!(m.island(), Island::Acting { step: 2, of: Some(3), .. }), "{:?}", m.island());
+        // a plan that runs past its own promise never shows "4 of 3"
+        m.on_report(&fired(Command::Key { combo: "a".into() }), t0);
+        m.on_report(&fired(Command::Key { combo: "b".into() }), t0);
+        assert!(matches!(m.island(), Island::Acting { step: 3, of: Some(3), .. }));
+        // and the next typed command starts from scratch
+        m.on_report(&fired(Command::Done), t0);
+        m.on_event(&Event::SpeechFinal { utterance: 2, text: "scroll".into() }, t0);
+        m.on_report(&fired(Command::Key { combo: "c".into() }), t0);
+        assert!(matches!(m.island(), Island::Acting { step: 1, of: None, .. }), "{:?}", m.island());
+    }
+
+    #[test]
+    fn the_bar_opens_closes_and_gives_a_second_esc_a_short_window() {
+        let t0 = Instant::now();
+        let mut m = OverlayModel::new();
+        m.open_bar();
+        assert!(m.bar_active());
+        m.begin_close_bar(t0);
+        assert_eq!(m.island(), &Island::Bar { closing: true });
+        assert!(m.bar_active(), "keys stay held for the second Esc");
+        assert!(!m.tick(t0 + ESC_WINDOW / 2));
+        assert!(m.tick(t0 + ESC_WINDOW));
+        assert!(!m.bar_active());
+        assert_eq!(m.island(), &Island::Hidden);
+    }
+
+    #[test]
+    fn undo_results_show_a_note_that_goes_quiet() {
+        let t0 = Instant::now();
+        let mut m = OverlayModel::new();
+        m.on_report(
+            &Report { generation: Gen(1), kind: ReportKind::UndoRefused { why: "the note changed since; left as it is".into() } },
+            t0,
+        );
+        assert!(matches!(m.island(), Island::Note { ok: false, text } if text.starts_with("The note")));
         assert!(m.tick(t0 + DONE_HOLD));
         assert_eq!(m.island(), &Island::Hidden);
     }

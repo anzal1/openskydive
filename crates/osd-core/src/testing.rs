@@ -108,6 +108,12 @@ impl Host for FakeHost {
             }
             None => Effect::Local,
         };
+        // A typed value lands in the field, so a later read sees it (and undo can check it).
+        if let Command::Type { target, text } = &command
+            && let Some(el) = self.inner.scene.lock().unwrap().elements.iter_mut().find(|e| &e.id == target)
+        {
+            el.value = Some(text.clone());
+        }
         Ok(ActionResult::ok(effect))
     }
 

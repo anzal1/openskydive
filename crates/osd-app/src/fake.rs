@@ -34,6 +34,8 @@ fn after(app: &str) -> Scene {
 pub enum Step {
     Open(String),
     Type(String),
+    /// Lines down (negative is up).
+    Scroll(i32),
 }
 
 fn capitalize(s: &str) -> String {
@@ -41,29 +43,43 @@ fn capitalize(s: &str) -> String {
     c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
 }
 
-/// `open notes and type hello` becomes `[Open("Notes"), Type("hello")]`. Words that fit neither
-/// verb are ignored, the way the real brain would drop what it cannot do.
+const VERBS: [&str; 3] = ["open", "type", "scroll"];
+
+/// `open notes and type hello and scroll down` becomes
+/// `[Open("Notes"), Type("hello"), Scroll(3)]`. `scroll` takes `up` or `down` and an optional line
+/// count. Words that fit no verb are ignored, the way the real brain would drop what it cannot do.
 pub fn parse_script(script: &str) -> Vec<Step> {
     let mut steps = Vec::new();
     let mut rest = script.trim();
     while !rest.is_empty() {
         let lower = rest.to_lowercase();
-        let (verb, len) = if lower.starts_with("open ") {
-            ("open", 5)
-        } else if lower.starts_with("type ") {
-            ("type", 5)
-        } else {
-            break;
-        };
+        let Some(verb) = VERBS.iter().find(|v| lower.starts_with(&format!("{v} "))) else { break };
+        let len = verb.len() + 1;
         let body = &rest[len..];
-        let end = body.to_lowercase().find(" and open ").or_else(|| body.to_lowercase().find(" and type ")).unwrap_or(body.len());
+        let body_lower = body.to_lowercase();
+        let end = VERBS.iter().filter_map(|v| body_lower.find(&format!(" and {v} "))).min().unwrap_or(body.len());
         let arg = body[..end].trim();
         if !arg.is_empty() {
-            steps.push(if verb == "open" { Step::Open(capitalize(arg)) } else { Step::Type(arg.to_owned()) });
+            match *verb {
+                "open" => steps.push(Step::Open(capitalize(arg))),
+                "type" => steps.push(Step::Type(arg.to_owned())),
+                _ => steps.extend(scroll_step(arg)),
+            }
         }
         rest = body[end..].trim_start().strip_prefix("and ").unwrap_or("").trim_start();
     }
     steps
+}
+
+fn scroll_step(arg: &str) -> Option<Step> {
+    let mut words = arg.split_whitespace();
+    let sign = match words.next()?.to_lowercase().as_str() {
+        "down" => 1,
+        "up" => -1,
+        _ => return None,
+    };
+    let lines = words.next().and_then(|n| n.parse::<i32>().ok()).unwrap_or(3);
+    Some(Step::Scroll(sign * lines))
 }
 
 /// The brain's replies. An `open` ends a reply (the screen is new, the controller asks again).
@@ -75,6 +91,10 @@ pub fn script_brain(steps: &[Step]) -> FakeBrain {
         let delay = if std::mem::take(&mut first) { 60 } else { 25 };
         cur.line(delay, text)
     };
+    // The whole request in one number, so the island can say "2 of 3".
+    if !steps.is_empty() {
+        cur = line(cur, &format!("plan {}", steps.len()));
+    }
     for step in steps {
         match step {
             Step::Open(app) => {
@@ -82,6 +102,10 @@ pub fn script_brain(steps: &[Step]) -> FakeBrain {
                 cur = line(cur, &format!("open {app}"));
                 cur = line(cur, "done");
                 replies.push(std::mem::take(&mut cur));
+            }
+            Step::Scroll(lines) => {
+                let (dir, n) = if *lines >= 0 { ("down", *lines) } else { ("up", -*lines) };
+                cur = line(cur, &format!("scroll {dir} {n}"));
             }
             Step::Type(text) => {
                 let quoted = serde_json::to_string(text).expect("strings serialise");
@@ -114,5 +138,15 @@ mod tests {
         assert_eq!(parse_script("open notes and type hello"), vec![Step::Open("Notes".into()), Step::Type("hello".into())]);
         assert_eq!(parse_script("Type hello world"), vec![Step::Type("hello world".into())]);
         assert!(parse_script("make me a sandwich").is_empty());
+    }
+
+    #[test]
+    fn parses_scroll_with_an_optional_count() {
+        assert_eq!(
+            parse_script("open notes and type hello and scroll down"),
+            vec![Step::Open("Notes".into()), Step::Type("hello".into()), Step::Scroll(3)]
+        );
+        assert_eq!(parse_script("scroll up 8 and type hi"), vec![Step::Scroll(-8), Step::Type("hi".into())]);
+        assert!(parse_script("scroll sideways").is_empty());
     }
 }

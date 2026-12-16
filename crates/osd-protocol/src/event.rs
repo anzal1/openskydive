@@ -1,4 +1,4 @@
-use crate::ElementRef;
+use crate::{ElementRef, Risk};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
@@ -58,6 +58,14 @@ pub enum Notice {
         generation: Gen,
         summary: String,
         countdown_ms: u64,
+        /// What the held action does (send, delete, pay), so the island can say so in words.
+        #[serde(default, skip_serializing_if = "Risk::is_none")]
+        risk: Risk,
+    },
+    /// The brain said how many actions the whole request takes ("2 of 3").
+    Plan {
+        generation: Gen,
+        total: u32,
     },
     Unstaged {
         generation: Gen,
