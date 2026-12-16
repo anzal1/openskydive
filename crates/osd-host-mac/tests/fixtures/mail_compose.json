@@ -1,0 +1,35 @@
+{
+  "app": "Mail",
+  "window_title": "New Message",
+  "running_apps": ["Finder", "Mail", "Safari", "Slack"],
+  "window": {"x": 100, "y": 100, "w": 800, "h": 600},
+  "root": {
+    "role": "AXWindow", "title": "New Message", "frame": {"x": 100, "y": 100, "w": 800, "h": 600}, "handle": 0,
+    "children": [
+      {"role": "AXToolbar", "frame": {"x": 100, "y": 100, "w": 800, "h": 40}, "handle": 1, "children": [
+        {"role": "AXButton", "description": "Send", "frame": {"x": 760, "y": 108, "w": 28, "h": 24}, "actions": ["AXPress"], "handle": 2},
+        {"role": "AXButton", "description": "Attach", "frame": {"x": 720, "y": 108, "w": 28, "h": 24}, "handle": 3},
+        {"role": "AXButton", "description": "Delete draft", "frame": {"x": 680, "y": 108, "w": 28, "h": 24}, "handle": 4},
+        {"role": "AXButton", "frame": {"x": 640, "y": 108, "w": 28, "h": 24}, "handle": 5}
+      ]},
+      {"role": "AXGroup", "frame": {"x": 100, "y": 140, "w": 800, "h": 120}, "handle": 6, "children": [
+        {"role": "AXStaticText", "value": "To:", "frame": {"x": 110, "y": 150, "w": 30, "h": 20}, "handle": 7},
+        {"role": "AXTextField", "value": "sam@example.com", "frame": {"x": 150, "y": 148, "w": 600, "h": 24}, "focused": true, "handle": 8},
+        {"role": "AXStaticText", "value": "Subject:", "frame": {"x": 110, "y": 180, "w": 50, "h": 20}, "handle": 9},
+        {"role": "AXTextField", "value": "Lunch", "frame": {"x": 170, "y": 178, "w": 580, "h": 24}, "handle": 10},
+        {"role": "AXTextField", "placeholder": "Cc", "frame": {"x": 150, "y": 208, "w": 600, "h": 24}, "handle": 11}
+      ]},
+      {"role": "AXScrollArea", "frame": {"x": 100, "y": 270, "w": 800, "h": 430}, "handle": 12, "children": [
+        {"role": "AXTextArea", "title": "Message body", "value": "Hi Sam, are you free at noon?", "frame": {"x": 100, "y": 270, "w": 800, "h": 2000}, "handle": 13},
+        {"role": "AXStaticText", "value": "Sent from my Mac", "frame": {"x": 110, "y": 1500, "w": 200, "h": 20}, "handle": 14},
+        {"role": "AXButton", "title": "Hidden below", "frame": {"x": 110, "y": 1600, "w": 80, "h": 20}, "handle": 15},
+        {"role": "AXButton", "title": "Zero size", "frame": {"x": 110, "y": 300, "w": 0, "h": 0}, "handle": 16}
+      ]},
+      {"role": "AXButton", "disabled": true, "title": "Save", "frame": {"x": 110, "y": 650, "w": 60, "h": 24}, "handle": 17},
+      {"role": "AXButton", "frame": {"x": 200, "y": 650, "w": 90, "h": 24}, "handle": 18, "children": [
+        {"role": "AXStaticText", "value": "Sender settings", "frame": {"x": 204, "y": 652, "w": 80, "h": 20}, "handle": 19}
+      ]},
+      {"role": "AXImage", "frame": {"x": 300, "y": 650, "w": 20, "h": 20}, "handle": 20}
+    ]
+  }
+}

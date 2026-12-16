@@ -1,0 +1,22 @@
+[package]
+name = "osd-host-mac"
+description = "macOS host for openskydive: Accessibility scene, CGEvent actions, AXObserver events"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+osd-protocol = { path = "../osd-protocol" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-core-foundation = { version = "0.3", features = ["CFArray", "CFBase", "CFDate", "CFMachPort", "CFRunLoop", "CFString", "CFNumber", "CFCGTypes"] }
+objc2-application-services = { version = "0.3", features = ["HIServices", "libc"] }
+objc2-core-graphics = { version = "0.3", features = ["CGEvent", "CGEventSource", "CGEventTypes", "CGRemoteOperation", "CGWindow", "libc"] }
+objc2-app-kit = { version = "0.3", features = ["NSWorkspace", "NSRunningApplication", "NSApplication"] }
