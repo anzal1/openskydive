@@ -1,0 +1,55 @@
+name: linux-demo-binary
+
+# Builds the Linux osd-app used by the browser demo (demo/run.sh) on a free ARM runner, because
+# compiling the Rune overlay needs more memory than a default Colima VM has. demo/run.sh downloads
+# the newest artifact with `gh run download`.
+
+on:
+  push:
+    branches: [app-mvp, main]
+    paths:
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/linux-demo-binary.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: linux-demo-binary-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+          - runner: ubuntu-24.04
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config cmake clang \
+            libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcb-xkb-dev libxkbcommon-x11-dev \
+            libxi-dev libxrandr-dev libxcursor-dev libdbus-1-dev libfontconfig-dev libvulkan-dev libasound2-dev
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.arch }}
+      - name: Build osd-app for Linux
+        run: cargo build --release --locked -p osd-app --features linux
+      - name: Package
+        run: |
+          mkdir -p out
+          cp target/release/osd-app out/osd-app
+          strip out/osd-app
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: osd-app-linux-${{ matrix.arch }}
+          path: out/osd-app
+          retention-days: 30
