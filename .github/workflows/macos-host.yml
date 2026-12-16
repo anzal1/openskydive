@@ -1,0 +1,40 @@
+name: macos-host
+
+# Real Accessibility tests for crates/osd-host-mac on a GitHub macOS runner. The runner image
+# already grants Accessibility to its own processes; the TCC step below adds grants for the shells
+# as a fallback, and OSD_REQUIRE_AX turns a missing grant into a failure instead of a skip.
+
+on:
+  push:
+    branches: [app-mvp, main]
+    paths:
+      - "crates/osd-host-mac/**"
+      - "crates/osd-protocol/**"
+      - ".github/workflows/macos-host.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: macos-host-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      OSD_REQUIRE_AX: "1"
+      OSD_LIVE_ACT: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - name: Grant Accessibility to the shells (best effort)
+        run: |
+          for db in "/Library/Application Support/com.apple.TCC/TCC.db" "$HOME/Library/Application Support/com.apple.TCC/TCC.db"; do
+            for c in /bin/bash /bin/zsh /bin/sh /usr/local/opt/runner/provisioner/provisioner; do
+              sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,flags,last_modified) VALUES ('kTCCServiceAccessibility','$c',1,2,4,1,0,strftime('%s','now'));" || true
+            done
+          done
+      - name: Unit tests
+        run: cargo test -p osd-host-mac
+      - name: Live tests (read the screen, type into TextEdit)
+        run: cargo test -p osd-host-mac --test live -- --ignored --nocapture --test-threads=1
