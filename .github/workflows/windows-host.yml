@@ -34,7 +34,7 @@ jobs:
         run: cargo clippy -p osd-host-windows --all-targets -- -D warnings
       - name: Fixture tests
         run: cargo test -p osd-host-windows --lib --test model -- --test-threads=4
-      - name: App builds with the Windows host (informational: pulls in the whole overlay stack)
+      - name: "App builds with the Windows host (informational, pulls in the whole overlay stack)"
         continue-on-error: true
         run: cargo check -p osd-app --features windows
       - name: Live test against Notepad
