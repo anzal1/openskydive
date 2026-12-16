@@ -1,0 +1,21 @@
+[package]
+name = "osd-host-linux"
+description = "Linux host for openskydive: AT-SPI2 scene and actions, XTest input, XInput2 takeover"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+osd-protocol = { path = "../osd-protocol" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+atspi = { version = "0.30", default-features = false, features = ["tokio", "proxies", "connection", "zbus"] }
+futures-lite = "2"
+futures-util = { version = "0.3", default-features = false, features = ["alloc", "std"] }
+x11rb = { version = "0.14", features = ["xtest", "xinput", "xkb"] }

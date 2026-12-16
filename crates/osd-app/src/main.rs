@@ -47,6 +47,8 @@ enum HostSel {
     Fake(FakeHost),
     #[cfg(feature = "mac")]
     Mac(osd_host_mac::MacHost),
+    #[cfg(feature = "linux")]
+    Linux(osd_host_linux::LinuxHost),
     #[cfg(feature = "windows")]
     Windows(osd_host_windows::WindowsHost),
 }
@@ -67,6 +69,8 @@ macro_rules! with_host {
             HostSel::Fake($h) => $body,
             #[cfg(feature = "mac")]
             HostSel::Mac($h) => $body,
+            #[cfg(feature = "linux")]
+            HostSel::Linux($h) => $body,
             #[cfg(feature = "windows")]
             HostSel::Windows($h) => $body,
         }
@@ -79,16 +83,24 @@ fn real_host() -> Result<HostSel, AppError> {
     Ok(HostSel::Mac(osd_host_mac::MacHost::new()))
 }
 
+/// The Linux host: AT-SPI2 for the scene and actions, XTest for input on X11. Build with `--features linux`.
+#[cfg(all(feature = "linux", not(feature = "mac")))]
+fn real_host() -> Result<HostSel, AppError> {
+    Ok(HostSel::Linux(osd_host_linux::LinuxHost::new()))
+}
+
 /// The Windows host: UI Automation for the scene and actions, SendInput for input. Build with `--features windows`.
-#[cfg(all(feature = "windows", not(feature = "mac")))]
+#[cfg(all(feature = "windows", not(any(feature = "mac", feature = "linux"))))]
 fn real_host() -> Result<HostSel, AppError> {
     osd_host_windows::make_process_dpi_aware();
     Ok(HostSel::Windows(osd_host_windows::WindowsHost::new()))
 }
 
-#[cfg(not(any(feature = "mac", feature = "windows")))]
+#[cfg(not(any(feature = "mac", feature = "linux", feature = "windows")))]
 fn real_host() -> Result<HostSel, AppError> {
-    Err(AppError::Other("no real host in this build: rebuild with `--features mac` or `--features windows`, or pass --fake-host".into()))
+    Err(AppError::Other(
+        "no real host in this build: rebuild with `--features mac`, `--features linux` or `--features windows`, or pass --fake-host".into(),
+    ))
 }
 
 fn load_config(path: Option<PathBuf>) -> Result<Config, ConfigError> {

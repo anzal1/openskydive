@@ -1,0 +1,2683 @@
+{
+  "app": "gnome-calculator",
+  "window_title": "Calculator",
+  "running_apps": [
+    "gnome-calculator"
+  ],
+  "window": {
+    "x": 0.0,
+    "y": 0.0,
+    "w": 408.0,
+    "h": 616.0
+  },
+  "root": {
+    "role": "frame",
+    "name": "Calculator",
+    "description": "",
+    "labelled_by": "",
+    "value": "",
+    "placeholder": "",
+    "identifier": "",
+    "frame": {
+      "x": 0.0,
+      "y": 0.0,
+      "w": 408.0,
+      "h": 616.0
+    },
+    "disabled": false,
+    "focused": false,
+    "hidden": false,
+    "editable": false,
+    "checked": false,
+    "actions": [
+      "win.close",
+      "win.redo",
+      "win.paste",
+      "win.back",
+      "window.close",
+      "win.show-help-overlay",
+      "window.minimize",
+      "win.preferences",
+      "win.clear",
+      "win.copy",
+      "window.toggle-maximized",
+      "default.activate"
+    ],
+    "children": [
+      {
+        "role": "panel",
+        "name": "",
+        "description": "",
+        "labelled_by": "",
+        "value": "",
+        "placeholder": "",
+        "identifier": "",
+        "frame": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 398.0,
+          "h": 606.0
+        },
+        "disabled": false,
+        "focused": false,
+        "hidden": false,
+        "editable": false,
+        "checked": false,
+        "actions": [],
+        "children": [
+          {
+            "role": "panel",
+            "name": "",
+            "description": "",
+            "labelled_by": "",
+            "value": "",
+            "placeholder": "",
+            "identifier": "",
+            "frame": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 398.0,
+              "h": 606.0
+            },
+            "disabled": false,
+            "focused": false,
+            "hidden": false,
+            "editable": false,
+            "checked": false,
+            "actions": [],
+            "children": [
+              {
+                "role": "panel",
+                "name": "",
+                "description": "",
+                "labelled_by": "",
+                "value": "",
+                "placeholder": "",
+                "identifier": "",
+                "frame": {
+                  "x": 0.0,
+                  "y": 0.0,
+                  "w": 398.0,
+                  "h": 606.0
+                },
+                "disabled": false,
+                "focused": false,
+                "hidden": false,
+                "editable": false,
+                "checked": false,
+                "actions": [],
+                "children": [
+                  {
+                    "role": "grouping",
+                    "name": "",
+                    "description": "",
+                    "labelled_by": "",
+                    "value": "",
+                    "placeholder": "",
+                    "identifier": "",
+                    "frame": {
+                      "x": 0.0,
+                      "y": 0.0,
+                      "w": 398.0,
+                      "h": 606.0
+                    },
+                    "disabled": false,
+                    "focused": false,
+                    "hidden": false,
+                    "editable": false,
+                    "checked": false,
+                    "actions": [],
+                    "children": [
+                      {
+                        "role": "grouping",
+                        "name": "",
+                        "description": "",
+                        "labelled_by": "",
+                        "value": "",
+                        "placeholder": "",
+                        "identifier": "",
+                        "frame": {
+                          "x": 0.0,
+                          "y": 0.0,
+                          "w": 398.0,
+                          "h": 560.0
+                        },
+                        "disabled": false,
+                        "focused": false,
+                        "hidden": false,
+                        "editable": false,
+                        "checked": false,
+                        "actions": [],
+                        "children": [
+                          {
+                            "role": "panel",
+                            "name": "",
+                            "description": "",
+                            "labelled_by": "",
+                            "value": "",
+                            "placeholder": "",
+                            "identifier": "",
+                            "frame": {
+                              "x": 0.0,
+                              "y": 0.0,
+                              "w": 398.0,
+                              "h": 560.0
+                            },
+                            "disabled": false,
+                            "focused": false,
+                            "hidden": false,
+                            "editable": false,
+                            "checked": false,
+                            "actions": [],
+                            "children": [
+                              {
+                                "role": "panel",
+                                "name": "",
+                                "description": "",
+                                "labelled_by": "",
+                                "value": "",
+                                "placeholder": "",
+                                "identifier": "",
+                                "frame": {
+                                  "x": 0.0,
+                                  "y": 0.0,
+                                  "w": 398.0,
+                                  "h": 300.0
+                                },
+                                "disabled": false,
+                                "focused": false,
+                                "hidden": false,
+                                "editable": false,
+                                "checked": false,
+                                "actions": [],
+                                "children": [
+                                  {
+                                    "role": "panel",
+                                    "name": "",
+                                    "description": "",
+                                    "labelled_by": "",
+                                    "value": "",
+                                    "placeholder": "",
+                                    "identifier": "",
+                                    "frame": {
+                                      "x": 0.0,
+                                      "y": 0.0,
+                                      "w": 398.0,
+                                      "h": 233.0
+                                    },
+                                    "disabled": false,
+                                    "focused": false,
+                                    "hidden": false,
+                                    "editable": false,
+                                    "checked": false,
+                                    "actions": [],
+                                    "children": [
+                                      {
+                                        "role": "scroll pane",
+                                        "name": "",
+                                        "description": "",
+                                        "labelled_by": "",
+                                        "value": "",
+                                        "placeholder": "",
+                                        "identifier": "",
+                                        "frame": {
+                                          "x": 0.0,
+                                          "y": 0.0,
+                                          "w": 398.0,
+                                          "h": 233.0
+                                        },
+                                        "disabled": false,
+                                        "focused": false,
+                                        "hidden": false,
+                                        "editable": false,
+                                        "checked": false,
+                                        "actions": [],
+                                        "children": [
+                                          {
+                                            "role": "panel",
+                                            "name": "",
+                                            "description": "",
+                                            "labelled_by": "",
+                                            "value": "",
+                                            "placeholder": "",
+                                            "identifier": "",
+                                            "frame": {
+                                              "x": 0.0,
+                                              "y": 0.0,
+                                              "w": 398.0,
+                                              "h": 233.0
+                                            },
+                                            "disabled": false,
+                                            "focused": false,
+                                            "hidden": false,
+                                            "editable": false,
+                                            "checked": false,
+                                            "actions": [],
+                                            "children": [
+                                              {
+                                                "role": "list",
+                                                "name": "",
+                                                "description": "",
+                                                "labelled_by": "",
+                                                "value": "",
+                                                "placeholder": "",
+                                                "identifier": "",
+                                                "frame": null,
+                                                "disabled": false,
+                                                "focused": false,
+                                                "hidden": false,
+                                                "editable": false,
+                                                "checked": false,
+                                                "actions": [],
+                                                "children": [],
+                                                "handle": 29
+                                              }
+                                            ],
+                                            "handle": 24
+                                          }
+                                        ],
+                                        "handle": 19
+                                      }
+                                    ],
+                                    "handle": 15
+                                  },
+                                  {
+                                    "role": "panel",
+                                    "name": "",
+                                    "description": "",
+                                    "labelled_by": "",
+                                    "value": "",
+                                    "placeholder": "",
+                                    "identifier": "",
+                                    "frame": {
+                                      "x": 0.0,
+                                      "y": 0.0,
+                                      "w": 398.0,
+                                      "h": 67.0
+                                    },
+                                    "disabled": false,
+                                    "focused": false,
+                                    "hidden": false,
+                                    "editable": false,
+                                    "checked": false,
+                                    "actions": [],
+                                    "children": [
+                                      {
+                                        "role": "scroll pane",
+                                        "name": "",
+                                        "description": "",
+                                        "labelled_by": "",
+                                        "value": "",
+                                        "placeholder": "",
+                                        "identifier": "",
+                                        "frame": {
+                                          "x": 0.0,
+                                          "y": 0.0,
+                                          "w": 398.0,
+                                          "h": 45.0
+                                        },
+                                        "disabled": false,
+                                        "focused": false,
+                                        "hidden": false,
+                                        "editable": false,
+                                        "checked": false,
+                                        "actions": [],
+                                        "children": [
+                                          {
+                                            "role": "text",
+                                            "name": "",
+                                            "description": "",
+                                            "labelled_by": "",
+                                            "value": "",
+                                            "placeholder": "",
+                                            "identifier": "",
+                                            "frame": {
+                                              "x": 0.0,
+                                              "y": 0.0,
+                                              "w": 398.0,
+                                              "h": 45.0
+                                            },
+                                            "disabled": false,
+                                            "focused": true,
+                                            "hidden": false,
+                                            "editable": true,
+                                            "checked": false,
+                                            "actions": [
+                                              "clipboard.copy",
+                                              "selection.delete",
+                                              "clipboard.paste",
+                                              "clipboard.cut",
+                                              "selection.select-all",
+                                              "menu.popup"
+                                            ],
+                                            "children": [],
+                                            "handle": 25
+                                          }
+                                        ],
+                                        "handle": 20
+                                      },
+                                      {
+                                        "role": "panel",
+                                        "name": "",
+                                        "description": "",
+                                        "labelled_by": "",
+                                        "value": "",
+                                        "placeholder": "",
+                                        "identifier": "",
+                                        "frame": {
+                                          "x": 0.0,
+                                          "y": 0.0,
+                                          "w": 398.0,
+                                          "h": 22.0
+                                        },
+                                        "disabled": false,
+                                        "focused": false,
+                                        "hidden": false,
+                                        "editable": false,
+                                        "checked": false,
+                                        "actions": [],
+                                        "children": [
+                                          {
+                                            "role": "text",
+                                            "name": "",
+                                            "description": "",
+                                            "labelled_by": "",
+                                            "value": "",
+                                            "placeholder": "",
+                                            "identifier": "",
+                                            "frame": {
+                                              "x": 0.0,
+                                              "y": 0.0,
+                                              "w": 398.0,
+                                              "h": 22.0
+                                            },
+                                            "disabled": false,
+                                            "focused": false,
+                                            "hidden": false,
+                                            "editable": false,
+                                            "checked": false,
+                                            "actions": [
+                                              "clipboard.copy",
+                                              "clipboard.paste",
+                                              "selection.delete",
+                                              "clipboard.cut",
+                                              "menu.popup",
+                                              "selection.select-all"
+                                            ],
+                                            "children": [],
+                                            "handle": 26
+                                          }
+                                        ],
+                                        "handle": 21
+                                      }
+                                    ],
+                                    "handle": 16
+                                  }
+                                ],
+                                "handle": 11
+                              },
+                              {
+                                "role": "panel",
+                                "name": "",
+                                "description": "",
+                                "labelled_by": "",
+                                "value": "",
+                                "placeholder": "",
+                                "identifier": "",
+                                "frame": {
+                                  "x": 0.0,
+                                  "y": 0.0,
+                                  "w": 398.0,
+                                  "h": 260.0
+                                },
+                                "disabled": false,
+                                "focused": false,
+                                "hidden": false,
+                                "editable": false,
+                                "checked": false,
+                                "actions": [
+                                  "cal.currency-conversion",
+                                  "cal.clear",
+                                  "cal.square",
+                                  "cal.insert-character",
+                                  "cal.subtract",
+                                  "cal.factorize",
+                                  "cal.backspace",
+                                  "cal.insert-exponent",
+                                  "cal.swap-units",
+                                  "cal.solve",
+                                  "cal.insert-numeric-point",
+                                  "cal.undo"
+                                ],
+                                "children": [
+                                  {
+                                    "role": "grouping",
+                                    "name": "",
+                                    "description": "",
+                                    "labelled_by": "",
+                                    "value": "",
+                                    "placeholder": "",
+                                    "identifier": "",
+                                    "frame": {
+                                      "x": 0.0,
+                                      "y": 0.0,
+                                      "w": 398.0,
+                                      "h": 260.0
+                                    },
+                                    "disabled": false,
+                                    "focused": false,
+                                    "hidden": false,
+                                    "editable": false,
+                                    "checked": false,
+                                    "actions": [],
+                                    "children": [
+                                      {
+                                        "role": "panel",
+                                        "name": "",
+                                        "description": "",
+                                        "labelled_by": "",
+                                        "value": "",
+                                        "placeholder": "",
+                                        "identifier": "",
+                                        "frame": {
+                                          "x": 0.0,
+                                          "y": 0.0,
+                                          "w": 374.0,
+                                          "h": 236.0
+                                        },
+                                        "disabled": false,
+                                        "focused": false,
+                                        "hidden": false,
+                                        "editable": false,
+                                        "checked": false,
+                                        "actions": [],
+                                        "children": [
+                                          {
+                                            "role": "panel",
+                                            "name": "",
+                                            "description": "",
+                                            "labelled_by": "",
+                                            "value": "",
+                                            "placeholder": "",
+                                            "identifier": "",
+                                            "frame": {
+                                              "x": 0.0,
+                                              "y": 0.0,
+                                              "w": 374.0,
+                                              "h": 236.0
+                                            },
+                                            "disabled": false,
+                                            "focused": false,
+                                            "hidden": false,
+                                            "editable": false,
+                                            "checked": false,
+                                            "actions": [],
+                                            "children": [
+                                              {
+                                                "role": "panel",
+                                                "name": "",
+                                                "description": "",
+                                                "labelled_by": "",
+                                                "value": "",
+                                                "placeholder": "",
+                                                "identifier": "",
+                                                "frame": {
+                                                  "x": 0.0,
+                                                  "y": 0.0,
+                                                  "w": 374.0,
+                                                  "h": 236.0
+                                                },
+                                                "disabled": false,
+                                                "focused": false,
+                                                "hidden": false,
+                                                "editable": false,
+                                                "checked": false,
+                                                "actions": [],
+                                                "children": [
+                                                  {
+                                                    "role": "button",
+                                                    "name": "4",
+                                                    "description": "",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "4",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "4",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 61
+                                                      }
+                                                    ],
+                                                    "handle": 34
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "7",
+                                                    "description": "",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "7",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "7",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 62
+                                                      }
+                                                    ],
+                                                    "handle": 35
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "8",
+                                                    "description": "",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "8",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "8",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 63
+                                                      }
+                                                    ],
+                                                    "handle": 36
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "9",
+                                                    "description": "",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "9",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "9",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 64
+                                                      }
+                                                    ],
+                                                    "handle": 37
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "5",
+                                                    "description": "",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "5",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "5",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 65
+                                                      }
+                                                    ],
+                                                    "handle": 38
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "6",
+                                                    "description": "",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "6",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "6",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 66
+                                                      }
+                                                    ],
+                                                    "handle": 39
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "mod",
+                                                    "description": "Modulus Divide",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 71.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "mod",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "mod",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 63.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 67
+                                                      }
+                                                    ],
+                                                    "handle": 40
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "÷",
+                                                    "description": "Divide [/]",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 71.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "÷",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "÷",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 63.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 68
+                                                      }
+                                                    ],
+                                                    "handle": 41
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "1",
+                                                    "description": "",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "1",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "1",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 69
+                                                      }
+                                                    ],
+                                                    "handle": 42
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "2",
+                                                    "description": "",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "2",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "2",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 70
+                                                      }
+                                                    ],
+                                                    "handle": 43
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "0",
+                                                    "description": "",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "0",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "0",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 71
+                                                      }
+                                                    ],
+                                                    "handle": 44
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": ".",
+                                                    "description": "",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": ".",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": ".",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 72
+                                                      }
+                                                    ],
+                                                    "handle": 45
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "3",
+                                                    "description": "",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "3",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "3",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 73
+                                                      }
+                                                    ],
+                                                    "handle": 46
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "×",
+                                                    "description": "Multiply [*]",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 71.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "×",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "×",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 63.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 74
+                                                      }
+                                                    ],
+                                                    "handle": 47
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "−",
+                                                    "description": "Subtract [-]",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 71.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "−",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "−",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 63.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 75
+                                                      }
+                                                    ],
+                                                    "handle": 48
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "+",
+                                                    "description": "Add [+]",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 71.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "+",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "+",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 63.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 76
+                                                      }
+                                                    ],
+                                                    "handle": 49
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "π",
+                                                    "description": "Pi [Ctrl+P]",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 71.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "π",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "π",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 63.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 77
+                                                      }
+                                                    ],
+                                                    "handle": 50
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "√",
+                                                    "description": "Root [Ctrl+R]",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 71.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "√",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "√",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 63.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 78
+                                                      }
+                                                    ],
+                                                    "handle": 51
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "x2",
+                                                    "description": "Square [Ctrl+2]",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 71.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "x2",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "x2",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 63.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 79
+                                                      }
+                                                    ],
+                                                    "handle": 52
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "C",
+                                                    "description": "Clear Display [Escape]",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "C",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "C",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 80
+                                                      }
+                                                    ],
+                                                    "handle": 53
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "(",
+                                                    "description": "Start Group [(]",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "(",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "(",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 81
+                                                      }
+                                                    ],
+                                                    "handle": 54
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": ")",
+                                                    "description": "End Group [)]",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": ")",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": ")",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 82
+                                                      }
+                                                    ],
+                                                    "handle": 55
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "%",
+                                                    "description": "Percentage [%]",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 72.0,
+                                                      "h": 44.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "%",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "%",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 64.0,
+                                                          "h": 40.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 83
+                                                      }
+                                                    ],
+                                                    "handle": 56
+                                                  },
+                                                  {
+                                                    "role": "button",
+                                                    "name": "=",
+                                                    "description": "Calculate Result",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 71.0,
+                                                      "h": 92.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [
+                                                      "Click"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "role": "label",
+                                                        "name": "=",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "=",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 63.0,
+                                                          "h": 88.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "clipboard.copy",
+                                                          "selection.delete",
+                                                          "clipboard.paste",
+                                                          "link.open",
+                                                          "clipboard.cut",
+                                                          "link.copy",
+                                                          "menu.popup",
+                                                          "selection.select-all"
+                                                        ],
+                                                        "children": [],
+                                                        "handle": 84
+                                                      }
+                                                    ],
+                                                    "handle": 57
+                                                  }
+                                                ],
+                                                "handle": 30
+                                              }
+                                            ],
+                                            "handle": 27
+                                          }
+                                        ],
+                                        "handle": 22
+                                      }
+                                    ],
+                                    "handle": 17
+                                  }
+                                ],
+                                "handle": 12
+                              }
+                            ],
+                            "handle": 8
+                          }
+                        ],
+                        "handle": 5
+                      },
+                      {
+                        "role": "grouping",
+                        "name": "",
+                        "description": "",
+                        "labelled_by": "",
+                        "value": "",
+                        "placeholder": "",
+                        "identifier": "",
+                        "frame": {
+                          "x": 0.0,
+                          "y": 0.0,
+                          "w": 398.0,
+                          "h": 46.0
+                        },
+                        "disabled": false,
+                        "focused": false,
+                        "hidden": false,
+                        "editable": false,
+                        "checked": false,
+                        "actions": [],
+                        "children": [
+                          {
+                            "role": "panel",
+                            "name": "",
+                            "description": "",
+                            "labelled_by": "",
+                            "value": "",
+                            "placeholder": "",
+                            "identifier": "",
+                            "frame": {
+                              "x": 0.0,
+                              "y": 0.0,
+                              "w": 398.0,
+                              "h": 46.0
+                            },
+                            "disabled": false,
+                            "focused": false,
+                            "hidden": false,
+                            "editable": false,
+                            "checked": false,
+                            "actions": [],
+                            "children": [
+                              {
+                                "role": "panel",
+                                "name": "",
+                                "description": "",
+                                "labelled_by": "",
+                                "value": "",
+                                "placeholder": "",
+                                "identifier": "",
+                                "frame": {
+                                  "x": 0.0,
+                                  "y": 0.0,
+                                  "w": 398.0,
+                                  "h": 46.0
+                                },
+                                "disabled": false,
+                                "focused": false,
+                                "hidden": false,
+                                "editable": false,
+                                "checked": false,
+                                "actions": [],
+                                "children": [
+                                  {
+                                    "role": "grouping",
+                                    "name": "",
+                                    "description": "",
+                                    "labelled_by": "",
+                                    "value": "",
+                                    "placeholder": "",
+                                    "identifier": "",
+                                    "frame": {
+                                      "x": 0.0,
+                                      "y": 0.0,
+                                      "w": 400.0,
+                                      "h": 46.0
+                                    },
+                                    "disabled": false,
+                                    "focused": false,
+                                    "hidden": false,
+                                    "editable": false,
+                                    "checked": false,
+                                    "actions": [],
+                                    "children": [
+                                      {
+                                        "role": "panel",
+                                        "name": "",
+                                        "description": "",
+                                        "labelled_by": "",
+                                        "value": "",
+                                        "placeholder": "",
+                                        "identifier": "",
+                                        "frame": {
+                                          "x": 0.0,
+                                          "y": 0.0,
+                                          "w": 400.0,
+                                          "h": 46.0
+                                        },
+                                        "disabled": false,
+                                        "focused": false,
+                                        "hidden": false,
+                                        "editable": false,
+                                        "checked": false,
+                                        "actions": [],
+                                        "children": [
+                                          {
+                                            "role": "panel",
+                                            "name": "",
+                                            "description": "",
+                                            "labelled_by": "",
+                                            "value": "",
+                                            "placeholder": "",
+                                            "identifier": "",
+                                            "frame": {
+                                              "x": 0.0,
+                                              "y": 0.0,
+                                              "w": 400.0,
+                                              "h": 46.0
+                                            },
+                                            "disabled": false,
+                                            "focused": false,
+                                            "hidden": false,
+                                            "editable": false,
+                                            "checked": false,
+                                            "actions": [],
+                                            "children": [
+                                              {
+                                                "role": "panel",
+                                                "name": "",
+                                                "description": "",
+                                                "labelled_by": "",
+                                                "value": "",
+                                                "placeholder": "",
+                                                "identifier": "",
+                                                "frame": {
+                                                  "x": 0.0,
+                                                  "y": 0.0,
+                                                  "w": 88.0,
+                                                  "h": 34.0
+                                                },
+                                                "disabled": false,
+                                                "focused": false,
+                                                "hidden": false,
+                                                "editable": false,
+                                                "checked": false,
+                                                "actions": [],
+                                                "children": [
+                                                  {
+                                                    "role": "panel",
+                                                    "name": "",
+                                                    "description": "",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 82.0,
+                                                      "h": 34.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [],
+                                                    "children": [
+                                                      {
+                                                        "role": "button",
+                                                        "name": "Undo",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 82.0,
+                                                          "h": 34.0
+                                                        },
+                                                        "disabled": true,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "Click"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "role": "grouping",
+                                                            "name": "",
+                                                            "description": "",
+                                                            "labelled_by": "",
+                                                            "value": "",
+                                                            "placeholder": "",
+                                                            "identifier": "",
+                                                            "frame": {
+                                                              "x": 0.0,
+                                                              "y": 0.0,
+                                                              "w": 64.0,
+                                                              "h": 24.0
+                                                            },
+                                                            "disabled": false,
+                                                            "focused": false,
+                                                            "hidden": false,
+                                                            "editable": false,
+                                                            "checked": false,
+                                                            "actions": [],
+                                                            "children": [
+                                                              {
+                                                                "role": "panel",
+                                                                "name": "",
+                                                                "description": "",
+                                                                "labelled_by": "",
+                                                                "value": "",
+                                                                "placeholder": "",
+                                                                "identifier": "",
+                                                                "frame": {
+                                                                  "x": 0.0,
+                                                                  "y": 0.0,
+                                                                  "w": 64.0,
+                                                                  "h": 24.0
+                                                                },
+                                                                "disabled": false,
+                                                                "focused": false,
+                                                                "hidden": false,
+                                                                "editable": false,
+                                                                "checked": false,
+                                                                "actions": [],
+                                                                "children": [
+                                                                  {
+                                                                    "role": "label",
+                                                                    "name": "Undo",
+                                                                    "description": "",
+                                                                    "labelled_by": "",
+                                                                    "value": "Undo",
+                                                                    "placeholder": "",
+                                                                    "identifier": "",
+                                                                    "frame": {
+                                                                      "x": 0.0,
+                                                                      "y": 0.0,
+                                                                      "w": 42.0,
+                                                                      "h": 24.0
+                                                                    },
+                                                                    "disabled": false,
+                                                                    "focused": false,
+                                                                    "hidden": false,
+                                                                    "editable": false,
+                                                                    "checked": false,
+                                                                    "actions": [],
+                                                                    "children": [],
+                                                                    "handle": 99
+                                                                  }
+                                                                ],
+                                                                "handle": 95
+                                                              }
+                                                            ],
+                                                            "handle": 89
+                                                          }
+                                                        ],
+                                                        "handle": 85
+                                                      }
+                                                    ],
+                                                    "handle": 58
+                                                  }
+                                                ],
+                                                "handle": 31
+                                              },
+                                              {
+                                                "role": "panel",
+                                                "name": "",
+                                                "description": "",
+                                                "labelled_by": "",
+                                                "value": "",
+                                                "placeholder": "",
+                                                "identifier": "",
+                                                "frame": {
+                                                  "x": 0.0,
+                                                  "y": 0.0,
+                                                  "w": 78.0,
+                                                  "h": 34.0
+                                                },
+                                                "disabled": false,
+                                                "focused": false,
+                                                "hidden": false,
+                                                "editable": false,
+                                                "checked": false,
+                                                "actions": [],
+                                                "children": [
+                                                  {
+                                                    "role": "button",
+                                                    "name": "Basic",
+                                                    "description": "Mode Selection",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 78.0,
+                                                      "h": 34.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [],
+                                                    "children": [
+                                                      {
+                                                        "role": "toggle button",
+                                                        "name": "Basic",
+                                                        "description": "Mode Selection",
+                                                        "labelled_by": "",
+                                                        "value": "",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 78.0,
+                                                          "h": 34.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [
+                                                          "Click"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "role": "panel",
+                                                            "name": "",
+                                                            "description": "",
+                                                            "labelled_by": "",
+                                                            "value": "",
+                                                            "placeholder": "",
+                                                            "identifier": "",
+                                                            "frame": {
+                                                              "x": 0.0,
+                                                              "y": 0.0,
+                                                              "w": 60.0,
+                                                              "h": 24.0
+                                                            },
+                                                            "disabled": false,
+                                                            "focused": false,
+                                                            "hidden": false,
+                                                            "editable": false,
+                                                            "checked": false,
+                                                            "actions": [],
+                                                            "children": [
+                                                              {
+                                                                "role": "label",
+                                                                "name": "Basic",
+                                                                "description": "",
+                                                                "labelled_by": "",
+                                                                "value": "Basic",
+                                                                "placeholder": "",
+                                                                "identifier": "",
+                                                                "frame": {
+                                                                  "x": 0.0,
+                                                                  "y": 0.0,
+                                                                  "w": 40.0,
+                                                                  "h": 24.0
+                                                                },
+                                                                "disabled": false,
+                                                                "focused": false,
+                                                                "hidden": false,
+                                                                "editable": false,
+                                                                "checked": false,
+                                                                "actions": [
+                                                                  "clipboard.copy",
+                                                                  "selection.delete",
+                                                                  "clipboard.paste",
+                                                                  "link.open",
+                                                                  "clipboard.cut",
+                                                                  "link.copy",
+                                                                  "menu.popup",
+                                                                  "selection.select-all"
+                                                                ],
+                                                                "children": [],
+                                                                "handle": 96
+                                                              },
+                                                              {
+                                                                "role": "panel",
+                                                                "name": "",
+                                                                "description": "",
+                                                                "labelled_by": "",
+                                                                "value": "",
+                                                                "placeholder": "",
+                                                                "identifier": "",
+                                                                "frame": {
+                                                                  "x": 0.0,
+                                                                  "y": 0.0,
+                                                                  "w": 16.0,
+                                                                  "h": 24.0
+                                                                },
+                                                                "disabled": false,
+                                                                "focused": false,
+                                                                "hidden": false,
+                                                                "editable": false,
+                                                                "checked": false,
+                                                                "actions": [],
+                                                                "children": [],
+                                                                "handle": 97
+                                                              }
+                                                            ],
+                                                            "handle": 90
+                                                          }
+                                                        ],
+                                                        "handle": 86
+                                                      }
+                                                    ],
+                                                    "handle": 59
+                                                  }
+                                                ],
+                                                "handle": 32
+                                              },
+                                              {
+                                                "role": "panel",
+                                                "name": "",
+                                                "description": "",
+                                                "labelled_by": "",
+                                                "value": "",
+                                                "placeholder": "",
+                                                "identifier": "",
+                                                "frame": {
+                                                  "x": 0.0,
+                                                  "y": 0.0,
+                                                  "w": 154.0,
+                                                  "h": 34.0
+                                                },
+                                                "disabled": false,
+                                                "focused": false,
+                                                "hidden": false,
+                                                "editable": false,
+                                                "checked": false,
+                                                "actions": [],
+                                                "children": [
+                                                  {
+                                                    "role": "panel",
+                                                    "name": "",
+                                                    "description": "",
+                                                    "labelled_by": "",
+                                                    "value": "",
+                                                    "placeholder": "",
+                                                    "identifier": "",
+                                                    "frame": {
+                                                      "x": 0.0,
+                                                      "y": 0.0,
+                                                      "w": 148.0,
+                                                      "h": 34.0
+                                                    },
+                                                    "disabled": false,
+                                                    "focused": false,
+                                                    "hidden": false,
+                                                    "editable": false,
+                                                    "checked": false,
+                                                    "actions": [],
+                                                    "children": [
+                                                      {
+                                                        "role": "button",
+                                                        "name": "Main Menu",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 34.0,
+                                                          "h": 34.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [],
+                                                        "children": [
+                                                          {
+                                                            "role": "toggle button",
+                                                            "name": "Main Menu",
+                                                            "description": "",
+                                                            "labelled_by": "",
+                                                            "value": "",
+                                                            "placeholder": "",
+                                                            "identifier": "",
+                                                            "frame": {
+                                                              "x": 0.0,
+                                                              "y": 0.0,
+                                                              "w": 34.0,
+                                                              "h": 34.0
+                                                            },
+                                                            "disabled": false,
+                                                            "focused": false,
+                                                            "hidden": false,
+                                                            "editable": false,
+                                                            "checked": false,
+                                                            "actions": [
+                                                              "Click"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "role": "panel",
+                                                                "name": "",
+                                                                "description": "",
+                                                                "labelled_by": "",
+                                                                "value": "",
+                                                                "placeholder": "",
+                                                                "identifier": "",
+                                                                "frame": {
+                                                                  "x": 0.0,
+                                                                  "y": 0.0,
+                                                                  "w": 16.0,
+                                                                  "h": 24.0
+                                                                },
+                                                                "disabled": false,
+                                                                "focused": false,
+                                                                "hidden": false,
+                                                                "editable": false,
+                                                                "checked": false,
+                                                                "actions": [],
+                                                                "children": [],
+                                                                "handle": 98
+                                                              }
+                                                            ],
+                                                            "handle": 91
+                                                          }
+                                                        ],
+                                                        "handle": 87
+                                                      },
+                                                      {
+                                                        "role": "grouping",
+                                                        "name": "",
+                                                        "description": "",
+                                                        "labelled_by": "",
+                                                        "value": "",
+                                                        "placeholder": "",
+                                                        "identifier": "",
+                                                        "frame": {
+                                                          "x": 0.0,
+                                                          "y": 0.0,
+                                                          "w": 108.0,
+                                                          "h": 34.0
+                                                        },
+                                                        "disabled": false,
+                                                        "focused": false,
+                                                        "hidden": false,
+                                                        "editable": false,
+                                                        "checked": false,
+                                                        "actions": [],
+                                                        "children": [
+                                                          {
+                                                            "role": "button",
+                                                            "name": "Minimize",
+                                                            "description": "Minimize the window",
+                                                            "labelled_by": "",
+                                                            "value": "",
+                                                            "placeholder": "",
+                                                            "identifier": "",
+                                                            "frame": {
+                                                              "x": 0.0,
+                                                              "y": 0.0,
+                                                              "w": 34.0,
+                                                              "h": 34.0
+                                                            },
+                                                            "disabled": false,
+                                                            "focused": false,
+                                                            "hidden": false,
+                                                            "editable": false,
+                                                            "checked": false,
+                                                            "actions": [
+                                                              "Click"
+                                                            ],
+                                                            "children": [],
+                                                            "handle": 92
+                                                          },
+                                                          {
+                                                            "role": "button",
+                                                            "name": "Maximize",
+                                                            "description": "Maximize the window",
+                                                            "labelled_by": "",
+                                                            "value": "",
+                                                            "placeholder": "",
+                                                            "identifier": "",
+                                                            "frame": {
+                                                              "x": 0.0,
+                                                              "y": 0.0,
+                                                              "w": 34.0,
+                                                              "h": 34.0
+                                                            },
+                                                            "disabled": false,
+                                                            "focused": false,
+                                                            "hidden": false,
+                                                            "editable": false,
+                                                            "checked": false,
+                                                            "actions": [
+                                                              "Click"
+                                                            ],
+                                                            "children": [],
+                                                            "handle": 93
+                                                          },
+                                                          {
+                                                            "role": "button",
+                                                            "name": "Close",
+                                                            "description": "Close the window",
+                                                            "labelled_by": "",
+                                                            "value": "",
+                                                            "placeholder": "",
+                                                            "identifier": "",
+                                                            "frame": {
+                                                              "x": 0.0,
+                                                              "y": 0.0,
+                                                              "w": 34.0,
+                                                              "h": 34.0
+                                                            },
+                                                            "disabled": false,
+                                                            "focused": false,
+                                                            "hidden": false,
+                                                            "editable": false,
+                                                            "checked": false,
+                                                            "actions": [
+                                                              "Click"
+                                                            ],
+                                                            "children": [],
+                                                            "handle": 94
+                                                          }
+                                                        ],
+                                                        "handle": 88
+                                                      }
+                                                    ],
+                                                    "handle": 60
+                                                  }
+                                                ],
+                                                "handle": 33
+                                              }
+                                            ],
+                                            "handle": 28
+                                          }
+                                        ],
+                                        "handle": 23
+                                      }
+                                    ],
+                                    "handle": 18
+                                  }
+                                ],
+                                "handle": 13
+                              }
+                            ],
+                            "handle": 9
+                          }
+                        ],
+                        "handle": 6
+                      },
+                      {
+                        "role": "grouping",
+                        "name": "",
+                        "description": "",
+                        "labelled_by": "",
+                        "value": "",
+                        "placeholder": "",
+                        "identifier": "",
+                        "frame": null,
+                        "disabled": false,
+                        "focused": false,
+                        "hidden": false,
+                        "editable": false,
+                        "checked": false,
+                        "actions": [],
+                        "children": [
+                          {
+                            "role": "panel",
+                            "name": "",
+                            "description": "",
+                            "labelled_by": "",
+                            "value": "",
+                            "placeholder": "",
+                            "identifier": "",
+                            "frame": null,
+                            "disabled": false,
+                            "focused": false,
+                            "hidden": false,
+                            "editable": false,
+                            "checked": false,
+                            "actions": [],
+                            "children": [
+                              {
+                                "role": "panel",
+                                "name": "",
+                                "description": "",
+                                "labelled_by": "",
+                                "value": "",
+                                "placeholder": "",
+                                "identifier": "",
+                                "frame": null,
+                                "disabled": false,
+                                "focused": false,
+                                "hidden": false,
+                                "editable": false,
+                                "checked": false,
+                                "actions": [],
+                                "children": [],
+                                "handle": 14
+                              }
+                            ],
+                            "handle": 10
+                          }
+                        ],
+                        "handle": 7
+                      }
+                    ],
+                    "handle": 4
+                  }
+                ],
+                "handle": 3
+              }
+            ],
+            "handle": 2
+          }
+        ],
+        "handle": 1
+      }
+    ],
+    "handle": 0
+  }
+}

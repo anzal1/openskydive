@@ -1,0 +1,257 @@
+{
+ "app": "Mail",
+ "window_title": "Compose",
+ "running_apps": [
+  "Mail",
+  "Files",
+  "Terminal"
+ ],
+ "window": {
+  "x": 0,
+  "y": 0,
+  "w": 800,
+  "h": 600
+ },
+ "root": {
+  "role": "frame",
+  "name": "Compose",
+  "frame": {
+   "x": 0,
+   "y": 0,
+   "w": 800,
+   "h": 600
+  },
+  "children": [
+   {
+    "role": "panel",
+    "name": "",
+    "frame": {
+     "x": 0,
+     "y": 0,
+     "w": 800,
+     "h": 600
+    },
+    "children": [
+     {
+      "role": "label",
+      "name": "To",
+      "frame": {
+       "x": 20,
+       "y": 20,
+       "w": 40,
+       "h": 24
+      }
+     },
+     {
+      "role": "entry",
+      "name": "",
+      "frame": {
+       "x": 70,
+       "y": 20,
+       "w": 300,
+       "h": 24
+      },
+      "editable": true,
+      "value": "sam@example.com",
+      "actions": []
+     },
+     {
+      "role": "label",
+      "name": "Password",
+      "frame": {
+       "x": 20,
+       "y": 60,
+       "w": 70,
+       "h": 24
+      }
+     },
+     {
+      "role": "password text",
+      "name": "",
+      "frame": {
+       "x": 100,
+       "y": 60,
+       "w": 270,
+       "h": 24
+      },
+      "editable": true,
+      "value": "hunter2"
+     },
+     {
+      "role": "label",
+      "name": "Message",
+      "frame": {
+       "x": 20,
+       "y": 100,
+       "w": 70,
+       "h": 24
+      }
+     },
+     {
+      "role": "text",
+      "name": "",
+      "frame": {
+       "x": 20,
+       "y": 130,
+       "w": 500,
+       "h": 200
+      },
+      "editable": true,
+      "value": "Hello Sam"
+     },
+     {
+      "role": "push button",
+      "name": "Send",
+      "frame": {
+       "x": 20,
+       "y": 350,
+       "w": 80,
+       "h": 32
+      },
+      "actions": [
+       "click"
+      ]
+     },
+     {
+      "role": "push button",
+      "name": "",
+      "frame": {
+       "x": 120,
+       "y": 350,
+       "w": 80,
+       "h": 32
+      },
+      "actions": [
+       "click"
+      ],
+      "children": [
+       {
+        "role": "label",
+        "name": "Delete draft",
+        "frame": {
+         "x": 125,
+         "y": 355,
+         "w": 70,
+         "h": 20
+        }
+       }
+      ]
+     },
+     {
+      "role": "push button",
+      "name": "Save",
+      "frame": {
+       "x": 220,
+       "y": 350,
+       "w": 80,
+       "h": 32
+      },
+      "actions": [
+       "click"
+      ]
+     },
+     {
+      "role": "push button",
+      "name": "Save",
+      "frame": {
+       "x": 320,
+       "y": 350,
+       "w": 80,
+       "h": 32
+      },
+      "actions": [
+       "click"
+      ]
+     },
+     {
+      "role": "check box",
+      "name": "Remember me",
+      "frame": {
+       "x": 20,
+       "y": 400,
+       "w": 150,
+       "h": 24
+      },
+      "actions": [
+       "toggle"
+      ],
+      "checked": true
+     },
+     {
+      "role": "push button",
+      "name": "Offscreen",
+      "frame": {
+       "x": 2000,
+       "y": 2000,
+       "w": 80,
+       "h": 32
+      },
+      "actions": [
+       "click"
+      ]
+     },
+     {
+      "role": "panel",
+      "name": "hidden",
+      "frame": {
+       "x": 0,
+       "y": 0,
+       "w": 100,
+       "h": 100
+      },
+      "hidden": true,
+      "children": [
+       {
+        "role": "push button",
+        "name": "Ghost",
+        "frame": {
+         "x": 0,
+         "y": 0,
+         "w": 50,
+         "h": 20
+        },
+        "actions": [
+         "click"
+        ]
+       }
+      ]
+     },
+     {
+      "role": "push button",
+      "name": "Disabled",
+      "frame": {
+       "x": 420,
+       "y": 350,
+       "w": 80,
+       "h": 32
+      },
+      "actions": [
+       "click"
+      ],
+      "disabled": true
+     },
+     {
+      "role": "label",
+      "name": "Just some text",
+      "frame": {
+       "x": 20,
+       "y": 450,
+       "w": 200,
+       "h": 20
+      }
+     },
+     {
+      "role": "separator",
+      "name": "",
+      "frame": {
+       "x": 0,
+       "y": 440,
+       "w": 800,
+       "h": 2
+      }
+     }
+    ]
+   }
+  ]
+ }
+}
