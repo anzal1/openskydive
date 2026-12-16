@@ -1,0 +1,34 @@
+# A bottom panel with launchers, an "Ask" button that opens the agent's command bar, a task list and a clock.
+# Backgrounds: 1 panel, 2 active task.
+rounded = 0
+border_width = 0
+background_color = #1b1e27 100
+border_color = #1b1e27 100
+
+rounded = 6
+border_width = 0
+background_color = #3a4156 100
+border_color = #3a4156 100
+
+panel_items = LTC
+panel_size = 100% 44
+panel_position = bottom center horizontal
+panel_padding = 8 4 8
+panel_background_id = 1
+launcher_padding = 6 4 6
+launcher_background_id = 0
+launcher_icon_size = 32
+launcher_item_app = /opt/demo/ask.desktop
+launcher_item_app = /usr/share/applications/org.gnome.gedit.desktop
+launcher_item_app = /usr/share/applications/org.gnome.Calculator.desktop
+launcher_item_app = /opt/demo/files.desktop
+launcher_item_app = /usr/share/applications/firefox-esr.desktop
+task_text = 1
+task_maximum_size = 180 32
+task_padding = 6 3 6
+task_background_id = 0
+task_active_background_id = 2
+time1_format = %H:%M
+time1_font = DejaVu Sans 10
+clock_font_color = #e8eaf0 100
+clock_padding = 8 0

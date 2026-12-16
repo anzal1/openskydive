@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ask
+Comment=Open the openskydive command bar (Ctrl+Space)
+Exec=xdotool key ctrl+space
+Icon=/opt/demo/ask.svg
+Terminal=false

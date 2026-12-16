@@ -1,5 +1,6 @@
 use clap::{Parser, ValueEnum};
 use osd_app::config::{BrainKind, Config, ConfigError, VoiceMode};
+use osd_app::demo_brain::DemoBrain;
 use osd_app::fake::{parse_script, script_brain, script_host};
 use osd_app::input::AppCommand;
 use osd_app::runtime::{AppError, Outcome, drive, run_headless};
@@ -41,6 +42,7 @@ enum BrainSel {
     Claude(ClaudeCli),
     OpenAi(OpenAiCompatible),
     Fake(FakeBrain),
+    Demo(DemoBrain),
 }
 
 enum HostSel {
@@ -59,6 +61,7 @@ macro_rules! with_brain {
             BrainSel::Claude($b) => $body,
             BrainSel::OpenAi($b) => $body,
             BrainSel::Fake($b) => $body,
+            BrainSel::Demo($b) => $body,
         }
     };
 }
@@ -119,7 +122,8 @@ fn build(args: &Args, cfg: &Config) -> Result<(HostSel, BrainSel), AppError> {
     };
     let brain = match kind {
         None if args.script.is_some() => BrainSel::Fake(script_brain(&steps)),
-        None => return Err(AppError::Other("--brain fake needs --script, it replays a plan for that sentence".into())),
+        // No script: the rule brain, which reads the real screen and answers typed sentences.
+        None => BrainSel::Demo(DemoBrain),
         // Starting the session at launch is what keeps the first turn warm: see runtime::drive.
         Some(BrainKind::ClaudeCli) => BrainSel::Claude(ClaudeCli::new(cfg.claude_cli())),
         Some(BrainKind::OpenaiCompatible) => BrainSel::OpenAi(OpenAiCompatible::new(cfg.openai(|n| std::env::var(n).ok())?)),
@@ -156,6 +160,7 @@ fn real_main() -> Result<(), AppError> {
             BrainSel::Claude(_) => "claude-cli",
             BrainSel::OpenAi(_) => "openai-compatible",
             BrainSel::Fake(_) => "fake",
+            BrainSel::Demo(_) => "demo rules",
         };
         let outcome =
             rt.block_on(async { with_host!(host, h => with_brain!(&brain, b => run_headless(h, b, controller_cfg, &text).await)) })?;
