@@ -9,7 +9,35 @@ use objc2_application_services::AXUIElement;
 /// The app with keyboard focus. Falls back to the workspace's frontmost app when the
 /// system-wide element reports none (no key window yet, or a session with nothing focused).
 pub fn frontmost_pid() -> Option<i32> {
-    focused_app_pid().or_else(workspace_front_pid)
+    focused_app_pid().or_else(window_list_front_pid).or_else(workspace_front_pid)
+}
+
+/// Owner of the frontmost normal window (layer 0). The window server list is ordered front to
+/// back and is always current, unlike NSWorkspace in a process without a main run loop.
+fn window_list_front_pid() -> Option<i32> {
+    use objc2_core_foundation::{CFDictionary, CFNumber, CFNumberType, CFString};
+    use objc2_core_graphics::{CGWindowListCopyWindowInfo, CGWindowListOption, kCGWindowLayer, kCGWindowOwnerPID};
+
+    let list = CGWindowListCopyWindowInfo(CGWindowListOption::OptionOnScreenOnly | CGWindowListOption::ExcludeDesktopElements, 0)?;
+    let me = std::process::id() as i32;
+    for i in 0..list.count() {
+        // SAFETY: the window list holds CFDictionary values and stays alive for this loop.
+        let dict = unsafe { (list.value_at_index(i) as *const CFDictionary).as_ref() }?;
+        let int = |key: &CFString| -> Option<i32> {
+            // SAFETY: looked-up values are CFNumbers owned by `dict`; `out` is a valid i32 slot.
+            let n = unsafe { (dict.value((key as *const CFString).cast()) as *const CFNumber).as_ref() }?;
+            let mut out: i32 = 0;
+            unsafe { n.value(CFNumberType::SInt32Type, (&mut out as *mut i32).cast()) }.then_some(out)
+        };
+        // SAFETY: framework-provided constant keys.
+        let (layer_key, pid_key) = unsafe { (kCGWindowLayer, kCGWindowOwnerPID) };
+        if int(layer_key) == Some(0)
+            && let Some(pid) = int(pid_key).filter(|p| *p > 0 && *p != me)
+        {
+            return Some(pid);
+        }
+    }
+    None
 }
 
 fn workspace_front_pid() -> Option<i32> {

@@ -70,6 +70,9 @@ async fn types_into_textedit_and_reads_it_back() {
                 continue;
             }
         };
+        if let Some(w) = s.elements.first() {
+            println!("front: {} {:?} ({} elements)", w.role, w.name, s.len());
+        }
         if s.elements.first().is_some_and(|w| w.name.contains("TextEdit") || w.name.contains("osd-live-act")) {
             target = s.elements.iter().find(|e| e.role == "textfield").map(|e| e.id.clone());
             if target.is_some() {

@@ -16,7 +16,7 @@ tokio.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
-objc2-core-foundation = { version = "0.3", features = ["CFArray", "CFBase", "CFDate", "CFMachPort", "CFRunLoop", "CFString", "CFNumber", "CFCGTypes"] }
+objc2-core-foundation = { version = "0.3", features = ["CFArray", "CFDictionary", "CFBase", "CFDate", "CFMachPort", "CFRunLoop", "CFString", "CFNumber", "CFCGTypes"] }
 objc2-application-services = { version = "0.3", features = ["HIServices", "libc"] }
 objc2-core-graphics = { version = "0.3", features = ["CGEvent", "CGEventSource", "CGEventTypes", "CGRemoteOperation", "CGWindow", "libc"] }
 objc2-app-kit = { version = "0.3", features = ["NSWorkspace", "NSRunningApplication", "NSApplication"] }
