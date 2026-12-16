@@ -63,7 +63,13 @@ async fn types_into_textedit_and_reads_it_back() {
     let mut target: Option<ElementRef> = None;
     for _ in 0..40 {
         tokio::time::sleep(Duration::from_millis(250)).await;
-        let s = host.scene().await.expect("scene");
+        let s = match host.scene().await {
+            Ok(s) => s,
+            Err(e) => {
+                println!("scene not ready yet: {e}");
+                continue;
+            }
+        };
         if s.elements.first().is_some_and(|w| w.name.contains("TextEdit") || w.name.contains("osd-live-act")) {
             target = s.elements.iter().find(|e| e.role == "textfield").map(|e| e.id.clone());
             if target.is_some() {

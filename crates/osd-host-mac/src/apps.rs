@@ -6,7 +6,18 @@ use objc2_application_services::AXUIElement;
 
 /// Process id of the frontmost app. Asked of the accessibility system-wide element, which stays
 /// current without a main run loop (NSWorkspace's property goes stale in plain command-line tools).
+/// The app with keyboard focus. Falls back to the workspace's frontmost app when the
+/// system-wide element reports none (no key window yet, or a session with nothing focused).
 pub fn frontmost_pid() -> Option<i32> {
+    focused_app_pid().or_else(workspace_front_pid)
+}
+
+fn workspace_front_pid() -> Option<i32> {
+    let pid = NSWorkspace::sharedWorkspace().frontmostApplication()?.processIdentifier();
+    (pid > 0).then_some(pid)
+}
+
+fn focused_app_pid() -> Option<i32> {
     // SAFETY: plain constructor.
     let sys = unsafe { AXUIElement::new_system_wide() };
     ax::set_timeout(&sys, 0.25);
