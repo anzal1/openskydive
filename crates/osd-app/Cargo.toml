@@ -15,6 +15,8 @@ path = "src/main.rs"
 default = []
 # Real macOS host. Off by default so the crate builds everywhere with the fake host.
 mac = ["dep:osd-host-mac"]
+# Real Windows host (UI Automation, SendInput). Off by default so the crate builds everywhere with the fake host.
+windows = ["dep:osd-host-windows"]
 
 [dependencies]
 osd-protocol = { path = "../osd-protocol" }
@@ -22,6 +24,7 @@ osd-core = { path = "../osd-core" }
 osd-brain = { path = "../osd-brain" }
 osd-overlay = { path = "../osd-overlay" }
 osd-host-mac = { path = "../osd-host-mac", optional = true }
+osd-host-windows = { path = "../osd-host-windows", optional = true }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

@@ -47,6 +47,8 @@ enum HostSel {
     Fake(FakeHost),
     #[cfg(feature = "mac")]
     Mac(osd_host_mac::MacHost),
+    #[cfg(feature = "windows")]
+    Windows(osd_host_windows::WindowsHost),
 }
 
 macro_rules! with_brain {
@@ -65,6 +67,8 @@ macro_rules! with_host {
             HostSel::Fake($h) => $body,
             #[cfg(feature = "mac")]
             HostSel::Mac($h) => $body,
+            #[cfg(feature = "windows")]
+            HostSel::Windows($h) => $body,
         }
     };
 }
@@ -75,9 +79,16 @@ fn real_host() -> Result<HostSel, AppError> {
     Ok(HostSel::Mac(osd_host_mac::MacHost::new()))
 }
 
-#[cfg(not(feature = "mac"))]
+/// The Windows host: UI Automation for the scene and actions, SendInput for input. Build with `--features windows`.
+#[cfg(all(feature = "windows", not(feature = "mac")))]
 fn real_host() -> Result<HostSel, AppError> {
-    Err(AppError::Other("no real host in this build: rebuild with `--features mac`, or pass --fake-host".into()))
+    osd_host_windows::make_process_dpi_aware();
+    Ok(HostSel::Windows(osd_host_windows::WindowsHost::new()))
+}
+
+#[cfg(not(any(feature = "mac", feature = "windows")))]
+fn real_host() -> Result<HostSel, AppError> {
+    Err(AppError::Other("no real host in this build: rebuild with `--features mac` or `--features windows`, or pass --fake-host".into()))
 }
 
 fn load_config(path: Option<PathBuf>) -> Result<Config, ConfigError> {

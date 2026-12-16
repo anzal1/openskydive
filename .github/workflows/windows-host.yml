@@ -1,0 +1,42 @@
+name: windows-host
+
+# Proves the Windows host against real Notepad on a free GitHub runner. The fixture tests and the
+# checks run anywhere; only this job needs a Windows desktop.
+on:
+  push:
+    branches: [app-mvp]
+    paths:
+      - "crates/osd-host-windows/**"
+      - "crates/osd-protocol/**"
+      - ".github/workflows/windows-host.yml"
+      - "Cargo.toml"
+      - "Cargo.lock"
+  workflow_dispatch:
+
+concurrency:
+  group: windows-host-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+  RUSTFLAGS: "-D warnings"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned toolchain
+        run: rustup toolchain install 1.99.1 --profile minimal --component clippy --no-self-update
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy
+        run: cargo clippy -p osd-host-windows --all-targets -- -D warnings
+      - name: Fixture tests
+        run: cargo test -p osd-host-windows --lib --test model -- --test-threads=4
+      - name: App builds with the Windows host (informational: pulls in the whole overlay stack)
+        continue-on-error: true
+        run: cargo check -p osd-app --features windows
+      - name: Live test against Notepad
+        shell: pwsh
+        run: cargo test -p osd-host-windows --test live -- --ignored --nocapture --test-threads=1

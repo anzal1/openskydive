@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/osd-protocol", "crates/osd-core", "crates/osd-brain", "crates/osd-overlay", "crates/osd-app", "crates/osd-host-mac"]
+members = ["crates/osd-protocol", "crates/osd-core", "crates/osd-brain", "crates/osd-overlay", "crates/osd-app", "crates/osd-host-mac", "crates/osd-host-windows"]
 
 [workspace.package]
 version = "0.1.0"
