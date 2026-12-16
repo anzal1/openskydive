@@ -69,8 +69,7 @@ macro_rules! with_host {
 /// The one place the real macOS host plugs in. Build with `--features mac`.
 #[cfg(feature = "mac")]
 fn real_host() -> Result<HostSel, AppError> {
-    // Assumes osd_host_mac::MacHost::new() -> Result<MacHost, impl Display>.
-    osd_host_mac::MacHost::new().map(HostSel::Mac).map_err(|e| AppError::Other(format!("macOS host: {e}")))
+    Ok(HostSel::Mac(osd_host_mac::MacHost::new()))
 }
 
 #[cfg(not(feature = "mac"))]
